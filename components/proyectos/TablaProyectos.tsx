@@ -56,7 +56,6 @@ export function TablaProyectos({
             <TablaEncabezadoCelda>Nombre</TablaEncabezadoCelda>
             <TablaEncabezadoCelda>Cliente</TablaEncabezadoCelda>
             <TablaEncabezadoCelda>Sector</TablaEncabezadoCelda>
-            <TablaEncabezadoCelda>Rubros</TablaEncabezadoCelda>
             <TablaEncabezadoCelda>Cotizaciones activas</TablaEncabezadoCelda>
             <TablaEncabezadoCelda />
           </TablaFila>

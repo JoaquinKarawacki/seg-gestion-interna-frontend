@@ -29,12 +29,11 @@ export async function obtenerOrdenCompra(id: string) {
 
 export async function crearOrdenCompra(dto: CrearOrdenCompraDto) {
   const formData = new FormData();
+  formData.set("categoria", dto.categoria);
   formData.set("tipo", dto.tipo);
   formData.set("sectorId", dto.sectorId);
   formData.set("proveedorId", dto.proveedorId);
-  formData.set("proyectoId", dto.proyectoId);
-  if (dto.rubroId) formData.set("rubroId", dto.rubroId);
-  if (dto.rubroNombre) formData.set("rubroNombre", dto.rubroNombre);
+  if (dto.proyectoId) formData.set("proyectoId", dto.proyectoId);
   formData.set("moneda", dto.moneda);
   formData.set("monto", String(dto.monto));
   formData.set("concepto", dto.concepto);

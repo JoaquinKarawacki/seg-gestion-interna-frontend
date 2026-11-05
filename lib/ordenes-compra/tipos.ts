@@ -2,6 +2,14 @@ import type { Moneda } from "@/lib/cotizaciones/tipos";
 import type { FormaPago } from "@/lib/ordenes-pago/tipos";
 
 export type TipoOrdenCompra = "ARTICULO" | "SERVICIO";
+export type CategoriaOrdenCompra =
+  | "PROYECTOS_ESCO"
+  | "PRODUCTOS_STOCK"
+  | "PRODUCTOS_REPOSICION"
+  | "INTERNO_SEG"
+  | "OTROS"
+  | "SEG_GREENPOWER"
+  | "SEG_HELIOTEC";
 export type EstadoOC =
   | "BORRADOR"
   | "PENDIENTE"
@@ -15,15 +23,14 @@ export type EstadoOC =
 export interface OrdenCompra {
   id: string;
   numero: number;
+  categoria: CategoriaOrdenCompra;
   tipo: TipoOrdenCompra;
   fecha: string;
   solicitanteId: string;
   sectorId: string;
   proveedorId: string;
   clienteId: string | null;
-  proyectoId: string;
-  rubroId: string;
-  tareaId: string;
+  proyectoId: string | null;
   cotizacionId: string;
   moneda: Moneda;
   monto: string;
@@ -31,21 +38,21 @@ export interface OrdenCompra {
   pagaIva: boolean;
   ivaIncluido: boolean;
   observaciones: string | null;
-  archivoPdfRuta: string;
+  archivoPdfRuta: string | null;
   estado: EstadoOC;
   esPagoUnico: boolean;
   pagoUnicoFormaPago: FormaPago | null;
 }
 
-// rubroId y rubroNombre son mutuamente excluyentes: se manda uno u otro.
-// rubroNombre es el caso "Otros" (el backend crea/reutiliza el rubro por nombre).
+// `proyectoId` solo se manda en las categorías con proyecto (PROYECTOS_ESCO).
+// El adjunto es obligatorio solo si el monto sin IVA >= 1000 USD (validado en el
+// backend); por eso es opcional en el tipo.
 export interface CrearOrdenCompraDto {
+  categoria: CategoriaOrdenCompra;
   tipo: TipoOrdenCompra;
   sectorId: string;
   proveedorId: string;
-  proyectoId: string;
-  rubroId?: string;
-  rubroNombre?: string;
+  proyectoId?: string;
   moneda: Moneda;
   monto: number;
   concepto: string;

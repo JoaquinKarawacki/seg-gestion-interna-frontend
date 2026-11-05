@@ -2,6 +2,7 @@ import type { TonoInsignia } from "@/components/ui/Insignia";
 import type { Usuario } from "@/lib/auth/tipos";
 import { tieneRol } from "@/lib/auth/roles";
 import type {
+  CategoriaOrdenCompra,
   EstadoOC,
   OrdenCompra,
   TipoOrdenCompra,
@@ -13,6 +14,40 @@ export const ETIQUETAS_TIPO_OC: Record<TipoOrdenCompra, string> = {
   ARTICULO: "Artículo",
   SERVICIO: "Servicio",
 };
+
+export const ETIQUETAS_CATEGORIA: Record<CategoriaOrdenCompra, string> = {
+  PROYECTOS_ESCO: "Proyectos ESCO",
+  PRODUCTOS_STOCK: "Productos - Stock",
+  PRODUCTOS_REPOSICION: "Productos - Reposición",
+  INTERNO_SEG: "Interno SEG",
+  OTROS: "Otros",
+  SEG_GREENPOWER: "SEG Greenpower",
+  SEG_HELIOTEC: "SEG Heliotec",
+};
+
+// Orden de las categorías en el <Select> del formulario.
+export const CATEGORIAS_ORDEN_COMPRA: CategoriaOrdenCompra[] = [
+  "PROYECTOS_ESCO",
+  "PRODUCTOS_STOCK",
+  "PRODUCTOS_REPOSICION",
+  "INTERNO_SEG",
+  "OTROS",
+  "SEG_GREENPOWER",
+  "SEG_HELIOTEC",
+];
+
+// Categorías que tienen proyecto + cliente (hoy solo ESCO). Debe coincidir con
+// CATEGORIAS_CON_PROYECTO del backend.
+const CATEGORIAS_CON_PROYECTO: CategoriaOrdenCompra[] = ["PROYECTOS_ESCO"];
+
+export function categoriaRequiereProyecto(
+  categoria: CategoriaOrdenCompra,
+): boolean {
+  return CATEGORIAS_CON_PROYECTO.includes(categoria);
+}
+
+// A partir de este monto neto (sin IVA) en USD, el PDF adjunto es obligatorio.
+export const UMBRAL_PDF_USD = 1000;
 
 export const ETIQUETAS_ESTADO_OC: Record<EstadoOC, string> = {
   BORRADOR: "Borrador",

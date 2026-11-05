@@ -7,55 +7,37 @@ import clsx from "clsx";
 import { FichaCliente } from "@/components/proyectos/FichaCliente";
 import { TarjetaComprometido } from "@/components/proyectos/TarjetaComprometido";
 import { ProveedoresInvolucrados } from "@/components/proyectos/ProveedoresInvolucrados";
-import { ModalTarea } from "@/components/tareas/ModalTarea";
-import { TablaTareas } from "@/components/tareas/TablaTareas";
 import { TablaCotizaciones } from "@/components/cotizaciones/TablaCotizaciones";
 import { TablaOrdenesCompra } from "@/components/ordenes-compra/TablaOrdenesCompra";
 import { TablaOrdenesPagoProyecto } from "@/components/ordenes-pago/TablaOrdenesPagoProyecto";
-import { Boton, BotonLink } from "@/components/ui/Boton";
+import { BotonLink } from "@/components/ui/Boton";
 import { Cargando } from "@/components/ui/Cargando";
 import { EstadoError } from "@/components/ui/EstadoError";
 import { IconoMas } from "@/components/ui/Iconos";
 import { useMapaClientes } from "@/lib/clientes/hooks";
 import { useProyecto } from "@/lib/proyectos/hooks";
-import { useTareasDeProyecto } from "@/lib/tareas/hooks";
 import { useCotizacionesDeProyecto } from "@/lib/cotizaciones/hooks";
 import { useOrdenesPagoDeProyecto } from "@/lib/ordenes-pago/hooks";
 import { useOrdenesCompraDeProyecto } from "@/lib/ordenes-compra/hooks";
-import type { Tarea } from "@/lib/tareas/tipos";
 
-const TABS = ["resumen", "ordenes-compra", "ordenes-pago", "cotizaciones", "tareas"] as const;
+const TABS = ["resumen", "ordenes-compra", "ordenes-pago", "cotizaciones"] as const;
 type Tab = (typeof TABS)[number];
 const ETIQUETAS_TAB: Record<Tab, string> = {
   resumen: "Resumen",
   "ordenes-compra": "Órdenes de Compra",
   "ordenes-pago": "Órdenes de Pago",
   cotizaciones: "Cotizaciones",
-  tareas: "Rubros",
 };
 
 export default function PaginaDetalleProyecto() {
   const { id } = useParams<{ id: string }>();
   const proyecto = useProyecto(id);
   const mapaClientes = useMapaClientes();
-  const tareas = useTareasDeProyecto(id);
   const cotizaciones = useCotizacionesDeProyecto(id);
   const ordenesPago = useOrdenesPagoDeProyecto(id);
   const ordenesCompra = useOrdenesCompraDeProyecto(id);
 
   const [tab, setTab] = useState<Tab>("resumen");
-  const [modalTareaAbierto, setModalTareaAbierto] = useState(false);
-  const [tareaEditando, setTareaEditando] = useState<Tarea | null>(null);
-
-  function abrirCrearTarea() {
-    setTareaEditando(null);
-    setModalTareaAbierto(true);
-  }
-
-  function abrirEditarTarea(tarea: Tarea) {
-    setTareaEditando(tarea);
-    setModalTareaAbierto(true);
-  }
 
   if (proyecto.isLoading) return <Cargando etiqueta="Cargando proyecto..." />;
   if (proyecto.isError) return <EstadoError error={proyecto.error} />;
@@ -87,7 +69,7 @@ export default function PaginaDetalleProyecto() {
           <FichaCliente cliente={cliente} />
         </div>
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-          <TarjetaComprometido cotizaciones={cotizaciones.data} ordenesPago={ordenesPago.data} tareas={tareas.data} />
+          <TarjetaComprometido cotizaciones={cotizaciones.data} ordenesPago={ordenesPago.data} />
         </div>
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
           <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-gray-500">Proveedores activos</h2>
@@ -122,9 +104,7 @@ export default function PaginaDetalleProyecto() {
           </h2>
           {cotizaciones.isLoading ? <Cargando etiqueta="Cargando..." /> : null}
           {cotizaciones.isError ? <EstadoError error={cotizaciones.error} /> : null}
-          {cotizaciones.data && tareas.data ? (
-            <ProveedoresInvolucrados cotizaciones={cotizaciones.data} tareas={tareas.data} />
-          ) : null}
+          {cotizaciones.data ? <ProveedoresInvolucrados cotizaciones={cotizaciones.data} /> : null}
         </div>
       ) : null}
 
@@ -150,9 +130,7 @@ export default function PaginaDetalleProyecto() {
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">Cotizaciones</h2>
           {cotizaciones.isLoading ? <Cargando etiqueta="Cargando cotizaciones..." /> : null}
           {cotizaciones.isError ? <EstadoError error={cotizaciones.error} /> : null}
-          {cotizaciones.data && tareas.data ? (
-            <TablaCotizaciones cotizaciones={cotizaciones.data} tareas={tareas.data} />
-          ) : null}
+          {cotizaciones.data ? <TablaCotizaciones cotizaciones={cotizaciones.data} /> : null}
         </div>
       ) : null}
 
@@ -167,33 +145,8 @@ export default function PaginaDetalleProyecto() {
           </div>
           {ordenesPago.isLoading ? <Cargando etiqueta="Cargando órdenes de pago..." /> : null}
           {ordenesPago.isError ? <EstadoError error={ordenesPago.error} /> : null}
-          {ordenesPago.data && tareas.data ? (
-            <TablaOrdenesPagoProyecto ordenes={ordenesPago.data} tareas={tareas.data} />
-          ) : null}
+          {ordenesPago.data ? <TablaOrdenesPagoProyecto ordenes={ordenesPago.data} /> : null}
         </div>
-      ) : null}
-
-      {tab === "tareas" ? (
-        <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-gray-500">Rubros</h2>
-            <Boton tamanio="sm" onClick={abrirCrearTarea}>
-              <IconoMas className="h-4 w-4" />
-              Nuevo rubro
-            </Boton>
-          </div>
-          {tareas.isLoading ? <Cargando etiqueta="Cargando rubros..." /> : null}
-          {tareas.isError ? <EstadoError error={tareas.error} /> : null}
-          {tareas.data ? <TablaTareas tareas={tareas.data} onEditar={abrirEditarTarea} /> : null}
-        </div>
-      ) : null}
-
-      {modalTareaAbierto ? (
-        <ModalTarea
-          proyectoId={proyecto.data.id}
-          tarea={tareaEditando}
-          onCerrar={() => setModalTareaAbierto(false)}
-        />
       ) : null}
     </div>
   );

@@ -1,12 +1,10 @@
 "use client";
 
 import { TablaCelda } from "@/components/ui/Tabla";
-import { useTareasDeProyecto } from "@/lib/tareas/hooks";
 import { useCotizacionesDeProyecto } from "@/lib/cotizaciones/hooks";
 import { formatearMonto } from "@/lib/cotizaciones/presentacion";
 
 export function ResumenFilaProyecto({ proyectoId }: { proyectoId: string }) {
-  const tareas = useTareasDeProyecto(proyectoId);
   const cotizaciones = useCotizacionesDeProyecto(proyectoId);
 
   const activas = cotizaciones.data?.filter((cotizacion) => cotizacion.estado === "ACTIVA") ?? [];
@@ -25,17 +23,8 @@ export function ResumenFilaProyecto({ proyectoId }: { proyectoId: string }) {
   }
 
   return (
-    <>
-      <TablaCelda>
-        {tareas.data ? (
-          <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-            {tareas.data.length} {tareas.data.length === 1 ? "rubro" : "rubros"}
-          </span>
-        ) : (
-          <span className="text-gray-300">···</span>
-        )}
-      </TablaCelda>
-      <TablaCelda>{cotizaciones.data ? textoCotizaciones : <span className="text-gray-300">···</span>}</TablaCelda>
-    </>
+    <TablaCelda>
+      {cotizaciones.data ? textoCotizaciones : <span className="text-gray-300">···</span>}
+    </TablaCelda>
   );
 }

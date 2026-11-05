@@ -9,7 +9,6 @@ import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useMapaSectores } from "@/lib/sectores/hooks";
 import { ETIQUETAS_TIPO_CUENTA, tieneDatosBancariosCompletos } from "@/lib/proveedores/presentacion";
 import { useProyecto } from "@/lib/proyectos/hooks";
-import { useTareasDeProyecto } from "@/lib/tareas/hooks";
 import { useCotizacion } from "@/lib/cotizaciones/hooks";
 import { formatearMonto } from "@/lib/cotizaciones/presentacion";
 import {
@@ -70,7 +69,6 @@ export default function PaginaDetalleOrdenPago() {
   const mapaProveedores = useMapaProveedores();
   const mapaSectores = useMapaSectores();
   const proyecto = useProyecto(orden.data?.proyectoId ?? undefined);
-  const tareas = useTareasDeProyecto(orden.data?.proyectoId ?? undefined);
   const cotizacion = useCotizacion(orden.data?.cotizacionId ?? undefined);
 
   const enviar = useEnviarOrdenPago();
@@ -91,7 +89,6 @@ export default function PaginaDetalleOrdenPago() {
   if (!orden.data || !usuario) return null;
 
   const datos = orden.data;
-  const tarea = datos.tareaId ? tareas.data?.find((item) => item.id === datos.tareaId) : undefined;
   const proveedor = mapaProveedores.get(datos.proveedorId);
   const esTransferencia = datos.formaPago === "TRANSFERENCIA_BANCARIA";
 
@@ -200,9 +197,6 @@ export default function PaginaDetalleOrdenPago() {
               ) : (
                 "—"
               )}
-            </p>
-            <p>
-              Rubro: <span className="font-medium text-gray-900">{tarea?.nombre ?? "General del proyecto"}</span>
             </p>
             {cotizacion.data ? (
               <p>
