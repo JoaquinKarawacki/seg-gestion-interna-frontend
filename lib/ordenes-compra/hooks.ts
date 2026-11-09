@@ -8,12 +8,14 @@ import {
   enviarOrdenCompra,
   listarHistorialOrdenCompra,
   listarOrdenesCompra,
+  modificarOrdenCompra,
   obtenerOrdenCompra,
   rechazarOrdenCompra,
 } from "@/lib/ordenes-compra/api";
 import type {
   CrearOrdenCompraDto,
   FiltrosOrdenCompra,
+  ModificarOrdenCompraDto,
 } from "@/lib/ordenes-compra/tipos";
 
 const CLAVE_SOLICITUDES_COMPRA = "ordenes-compra";
@@ -127,6 +129,15 @@ export function useAprobarOrdenCompra() {
   return useTransicionOrdenCompra((id: string) => aprobarOrdenCompra(id), [
     CLAVE_ORDENES_PAGO,
   ]);
+}
+
+// Editar una OC aprobada la vuelve a PENDIENTE: misma invalidación que una
+// transición (lista + historial).
+export function useModificarOrdenCompra() {
+  return useTransicionOrdenCompra(
+    ({ id, dto }: { id: string; dto: ModificarOrdenCompraDto }) =>
+      modificarOrdenCompra(id, dto),
+  );
 }
 
 export function useRechazarOrdenCompra() {

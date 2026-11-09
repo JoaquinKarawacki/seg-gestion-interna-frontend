@@ -105,6 +105,12 @@ export function puedeEliminar(solicitud: OrdenCompra, usuario: Usuario): boolean
   return solicitud.estado === "BORRADOR" && esDeLaSolicitud(solicitud, usuario);
 }
 
+// Editar una OC aprobada (la reenvía a aprobación). El backend además bloquea si
+// ya tiene órdenes de pago asociadas; eso se refleja con el error al guardar.
+export function puedeEditar(solicitud: OrdenCompra, usuario: Usuario): boolean {
+  return solicitud.estado === "APROBADO" && esDeLaSolicitud(solicitud, usuario);
+}
+
 // De una OC aprobada se derivan las Órdenes de Pago (Fase 2). Crear una OP no está
 // restringido por rol en el backend, así que el gate acá es el estado de la OC.
 // En una OC de pago único la OP se genera sola al aprobar, así que no se ofrece el

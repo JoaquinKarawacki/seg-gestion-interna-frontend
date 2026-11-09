@@ -60,6 +60,12 @@ export function puedeEditar(orden: OrdenPago, usuario: Usuario): boolean {
   return orden.estado === "BORRADOR" && esDeLaOrden(orden, usuario);
 }
 
+// Editar una OP APROBADA y reenviarla a aprobación (vuelve a PENDIENTE). Distinto
+// de `puedeEditar`, que es la edición libre del borrador antes de enviarlo.
+export function puedeModificarAprobada(orden: OrdenPago, usuario: Usuario): boolean {
+  return orden.estado === "APROBADO" && esDeLaOrden(orden, usuario);
+}
+
 export const puedeEliminar = puedeEditar;
 
 // Uruguay es UTC-3: toISOString() corre a UTC y adelanta el día entre las

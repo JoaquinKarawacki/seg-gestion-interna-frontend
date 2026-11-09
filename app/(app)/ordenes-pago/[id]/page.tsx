@@ -35,6 +35,7 @@ import {
   puedeEditar,
   puedeEliminar,
   puedeEnviar,
+  puedeModificarAprobada,
   puedeObservarPago,
   puedeResolverObservacion,
 } from "@/lib/ordenes-pago/presentacion";
@@ -290,6 +291,11 @@ export default function PaginaDetalleOrdenPago() {
         {puedeEditar(datos, usuario) ? (
           <BotonLink tamanio="sm" variante="outline" href={`/ordenes-pago/${datos.id}/editar`}>
             Editar
+          </BotonLink>
+        ) : null}
+        {puedeModificarAprobada(datos, usuario) ? (
+          <BotonLink tamanio="sm" variante="outline" href={`/ordenes-pago/${datos.id}/modificar`}>
+            Editar y reenviar
           </BotonLink>
         ) : null}
         {puedeEliminar(datos, usuario) ? (

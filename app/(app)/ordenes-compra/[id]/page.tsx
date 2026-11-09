@@ -27,6 +27,7 @@ import {
   puedeAnular,
   puedeAprobarORechazar,
   puedeCrearOrdenPago,
+  puedeEditar,
   puedeEliminar,
   puedeEnviar,
 } from "@/lib/ordenes-compra/presentacion";
@@ -203,6 +204,15 @@ export default function PaginaDetalleOrdenCompra() {
               Rechazar
             </Boton>
           </>
+        ) : null}
+        {puedeEditar(datos, usuario) ? (
+          <Boton
+            tamanio="sm"
+            variante="outline"
+            onClick={() => router.push(`/ordenes-compra/${datos.id}/editar`)}
+          >
+            Editar
+          </Boton>
         ) : null}
         {puedeAnular(datos, usuario) ? (
           <Boton

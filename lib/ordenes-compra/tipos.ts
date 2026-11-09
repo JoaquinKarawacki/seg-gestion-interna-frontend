@@ -65,6 +65,19 @@ export interface CrearOrdenCompraDto {
   pagoUnicoFormaPago?: FormaPago;
 }
 
+// Edición de una OC aprobada (vuelve a PENDIENTE). Categoría, proyecto y sector
+// quedan fijos; el adjunto no se edita acá.
+export interface ModificarOrdenCompraDto {
+  tipo: TipoOrdenCompra;
+  proveedorId: string;
+  moneda: Moneda;
+  monto: number;
+  concepto: string;
+  pagaIva: boolean;
+  ivaIncluido: boolean;
+  observaciones?: string;
+}
+
 export interface FiltrosOrdenCompra {
   proyectoId?: string;
   estado?: EstadoOC;

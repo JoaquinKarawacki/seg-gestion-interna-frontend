@@ -4,6 +4,7 @@ import type {
   CrearOrdenCompraDto,
   FiltrosOrdenCompra,
   HistorialOrdenCompra,
+  ModificarOrdenCompraDto,
   OrdenCompra,
 } from "@/lib/ordenes-compra/tipos";
 
@@ -48,6 +49,14 @@ export async function crearOrdenCompra(dto: CrearOrdenCompraDto) {
     metodo: "POST",
     formData,
   });
+  return datos;
+}
+
+export async function modificarOrdenCompra(id: string, dto: ModificarOrdenCompraDto) {
+  const { datos } = await peticion<RespuestaExitosa<OrdenCompra>>(
+    `/ordenes-compra/${id}`,
+    { metodo: "PATCH", cuerpo: dto },
+  );
   return datos;
 }
 
