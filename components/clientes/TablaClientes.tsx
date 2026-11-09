@@ -46,8 +46,8 @@ export function TablaClientes({
       <Tabla>
         <thead>
           <TablaFila>
-            <TablaEncabezadoCelda>Nombre</TablaEncabezadoCelda>
-            <TablaEncabezadoCelda>RUT</TablaEncabezadoCelda>
+            <TablaEncabezadoCelda>Razón social</TablaEncabezadoCelda>
+            <TablaEncabezadoCelda>Rut - Id Fiscal</TablaEncabezadoCelda>
             <TablaEncabezadoCelda>Email</TablaEncabezadoCelda>
             <TablaEncabezadoCelda>Teléfono</TablaEncabezadoCelda>
             <TablaEncabezadoCelda />

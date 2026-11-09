@@ -53,8 +53,8 @@ export function ModalCliente({
     <Modal titulo={cliente ? "Editar cliente" : "Nuevo cliente"} abierto onCerrar={onCerrar}>
       <form onSubmit={handleSubmit(alEnviar)} className="flex flex-col gap-4">
         {mutacion.error ? <EstadoError error={mutacion.error} /> : null}
-        <Campo etiqueta="Nombre" error={errors.nombre?.message} {...register("nombre", { required: "Requerido" })} />
-        <Campo etiqueta="RUT" error={errors.rut?.message} {...register("rut", { required: "Requerido" })} />
+        <Campo etiqueta="Razón social" error={errors.nombre?.message} {...register("nombre", { required: "Requerido" })} />
+        <Campo etiqueta="Rut - Id Fiscal" error={errors.rut?.message} {...register("rut", { required: "Requerido" })} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Campo
             etiqueta="Email"

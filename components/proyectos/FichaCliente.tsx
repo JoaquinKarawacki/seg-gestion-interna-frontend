@@ -8,8 +8,8 @@ export function FichaCliente({ cliente }: { cliente: Cliente | undefined }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-      <Dato etiqueta="Nombre" valor={cliente.nombre} />
-      <Dato etiqueta="RUT" valor={cliente.rut} />
+      <Dato etiqueta="Razón social" valor={cliente.nombre} />
+      <Dato etiqueta="Rut - Id Fiscal" valor={cliente.rut} />
       <Dato etiqueta="Email" valor={cliente.email ?? "—"} />
       <Dato etiqueta="Teléfono" valor={cliente.telefono ?? "—"} />
     </div>
