@@ -1,6 +1,6 @@
 import type { Moneda } from "@/lib/cotizaciones/tipos";
 
-export type TipoOC = "ARTICULO" | "SERVICIO";
+export type TipoOC = "ARTICULO" | "SERVICIO" | "OTROS";
 export type FormaPago =
   | "CONTADO_CONTRA_ENTREGA"
   | "TARJETA_CREDITO"

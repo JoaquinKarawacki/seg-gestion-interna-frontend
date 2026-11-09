@@ -1,7 +1,7 @@
 import type { Moneda } from "@/lib/cotizaciones/tipos";
 import type { FormaPago } from "@/lib/ordenes-pago/tipos";
 
-export type TipoOrdenCompra = "ARTICULO" | "SERVICIO";
+export type TipoOrdenCompra = "ARTICULO" | "SERVICIO" | "OTROS";
 export type CategoriaOrdenCompra =
   | "PROYECTOS_ESCO"
   | "PRODUCTOS_STOCK"

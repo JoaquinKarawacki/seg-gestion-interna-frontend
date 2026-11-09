@@ -13,6 +13,7 @@ export { formatearMonto, MONEDAS } from "@/lib/cotizaciones/presentacion";
 export const ETIQUETAS_TIPO_OC: Record<TipoOrdenCompra, string> = {
   ARTICULO: "Artículo",
   SERVICIO: "Servicio",
+  OTROS: "Otros",
 };
 
 export const ETIQUETAS_CATEGORIA: Record<CategoriaOrdenCompra, string> = {

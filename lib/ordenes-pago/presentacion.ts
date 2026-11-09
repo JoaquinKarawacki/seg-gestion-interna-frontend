@@ -7,6 +7,7 @@ import type { EstadoOP, FormaPago, OrdenPago, TipoOC } from "@/lib/ordenes-pago/
 export const ETIQUETAS_TIPO_OP: Record<TipoOC, string> = {
   ARTICULO: "Artículo",
   SERVICIO: "Servicio",
+  OTROS: "Otros",
 };
 
 export const ETIQUETAS_FORMA_PAGO: Record<FormaPago, string> = {
