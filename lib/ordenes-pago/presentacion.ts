@@ -48,6 +48,12 @@ function esEncargadoDelSector(orden: OrdenPago, usuario: Usuario): boolean {
   return usuario.sectoresEncargado.includes(orden.sectorId);
 }
 
+// Suplente del sector: puede aprobar como respaldo (sin recibir notificaciones).
+// Guarda contra sesiones viejas en las que el token no traía sectoresSuplente.
+function esSuplenteDelSector(orden: OrdenPago, usuario: Usuario): boolean {
+  return (usuario.sectoresSuplente ?? []).includes(orden.sectorId);
+}
+
 function esDeLaOrden(orden: OrdenPago, usuario: Usuario): boolean {
   return (
     usuario.id === orden.solicitanteId ||
@@ -84,7 +90,10 @@ export function puedeEnviar(orden: OrdenPago, usuario: Usuario): boolean {
 }
 
 export function puedeAprobarORechazar(orden: OrdenPago, usuario: Usuario): boolean {
-  return orden.estado === "PENDIENTE" && tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
+  if (orden.estado !== "PENDIENTE") return false;
+  const comoEncargado =
+    tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
+  return comoEncargado || esSuplenteDelSector(orden, usuario);
 }
 
 export function puedeObservarPago(orden: OrdenPago, usuario: Usuario): boolean {

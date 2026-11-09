@@ -7,6 +7,7 @@ export interface Usuario {
   roles: RolUsuario[];
   sectorId: string | null;
   sectoresEncargado: string[];
+  sectoresSuplente: string[];
 }
 
 export interface CredencialesLogin {
@@ -25,5 +26,6 @@ export interface PayloadJwt {
   roles: RolUsuario[];
   sectorId: string | null;
   sectoresEncargado: string[];
+  sectoresSuplente: string[];
   exp?: number;
 }

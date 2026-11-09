@@ -35,6 +35,7 @@ export async function iniciarSesion(
       ...respuesta.datos.usuario,
       sectorId: payload.sectorId,
       sectoresEncargado: payload.sectoresEncargado,
+      sectoresSuplente: payload.sectoresSuplente ?? [],
     },
   };
 }

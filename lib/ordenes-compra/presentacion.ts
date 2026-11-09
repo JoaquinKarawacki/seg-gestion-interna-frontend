@@ -72,6 +72,12 @@ function esEncargadoDelSector(solicitud: OrdenCompra, usuario: Usuario): boolean
   return usuario.sectoresEncargado.includes(solicitud.sectorId);
 }
 
+// Suplente del sector: puede aprobar como respaldo (sin recibir notificaciones).
+// Guarda contra sesiones viejas en las que el token no traía sectoresSuplente.
+function esSuplenteDelSector(solicitud: OrdenCompra, usuario: Usuario): boolean {
+  return (usuario.sectoresSuplente ?? []).includes(solicitud.sectorId);
+}
+
 function esDeLaSolicitud(solicitud: OrdenCompra, usuario: Usuario): boolean {
   return (
     usuario.id === solicitud.solicitanteId ||
@@ -85,11 +91,10 @@ export function puedeEnviar(solicitud: OrdenCompra, usuario: Usuario): boolean {
 }
 
 export function puedeAprobarORechazar(solicitud: OrdenCompra, usuario: Usuario): boolean {
-  return (
-    solicitud.estado === "PENDIENTE" &&
-    tieneRol(usuario, "ENCARGADO") &&
-    esEncargadoDelSector(solicitud, usuario)
-  );
+  if (solicitud.estado !== "PENDIENTE") return false;
+  const comoEncargado =
+    tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(solicitud, usuario);
+  return comoEncargado || esSuplenteDelSector(solicitud, usuario);
 }
 
 const ESTADOS_ANULABLES: EstadoOC[] = ["BORRADOR", "PENDIENTE", "APROBADO"];
