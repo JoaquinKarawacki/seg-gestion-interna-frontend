@@ -63,7 +63,17 @@ export function TablaProveedores({
               <TablaCelda>{proveedor.rut}</TablaCelda>
               <TablaCelda>{proveedor.banco}</TablaCelda>
               <TablaCelda>
-                {ETIQUETAS_TIPO_CUENTA[proveedor.tipoCuenta]} · {proveedor.numeroCuenta}
+                <div className="flex flex-col">
+                  <span className="text-xs text-gray-400">
+                    {ETIQUETAS_TIPO_CUENTA[proveedor.tipoCuenta]}
+                  </span>
+                  {proveedor.numeroCuentaPesos ? (
+                    <span>UYU · {proveedor.numeroCuentaPesos}</span>
+                  ) : null}
+                  {proveedor.numeroCuentaDolares ? (
+                    <span>USD · {proveedor.numeroCuentaDolares}</span>
+                  ) : null}
+                </div>
               </TablaCelda>
               {puedeEditar ? (
                 <TablaCelda>

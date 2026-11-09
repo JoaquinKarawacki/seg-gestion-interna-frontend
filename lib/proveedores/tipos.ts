@@ -8,7 +8,8 @@ export interface Proveedor {
   telefono: string | null;
   banco: string;
   tipoCuenta: TipoCuentaBancaria;
-  numeroCuenta: string;
+  numeroCuentaPesos: string | null;
+  numeroCuentaDolares: string | null;
 }
 
 export interface CrearProveedorDto {
@@ -18,7 +19,8 @@ export interface CrearProveedorDto {
   telefono?: string;
   banco: string;
   tipoCuenta: TipoCuentaBancaria;
-  numeroCuenta: string;
+  numeroCuentaPesos?: string;
+  numeroCuentaDolares?: string;
 }
 
 export interface ActualizarProveedorDto {
@@ -28,5 +30,6 @@ export interface ActualizarProveedorDto {
   telefono?: string;
   banco?: string;
   tipoCuenta?: TipoCuentaBancaria;
-  numeroCuenta?: string;
+  numeroCuentaPesos?: string;
+  numeroCuentaDolares?: string;
 }

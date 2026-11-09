@@ -165,7 +165,12 @@ export default function PaginaDetalleOrdenPago() {
             <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <Dato etiqueta="Banco" valor={proveedor.banco} />
               <Dato etiqueta="Tipo de cuenta" valor={ETIQUETAS_TIPO_CUENTA[proveedor.tipoCuenta]} />
-              <Dato etiqueta="Número de cuenta" valor={proveedor.numeroCuenta} />
+              {proveedor.numeroCuentaPesos ? (
+                <Dato etiqueta="N° de cuenta (pesos)" valor={proveedor.numeroCuentaPesos} />
+              ) : null}
+              {proveedor.numeroCuentaDolares ? (
+                <Dato etiqueta="N° de cuenta (dólares)" valor={proveedor.numeroCuentaDolares} />
+              ) : null}
             </div>
           ) : (
             <p className="text-sm text-amber-700">

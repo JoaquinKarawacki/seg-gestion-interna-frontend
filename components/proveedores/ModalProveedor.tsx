@@ -17,7 +17,8 @@ interface DatosFormulario {
   telefono: string;
   banco: string;
   tipoCuenta: TipoCuentaBancaria;
-  numeroCuenta: string;
+  numeroCuentaPesos: string;
+  numeroCuentaDolares: string;
 }
 
 export function ModalProveedor({
@@ -34,6 +35,7 @@ export function ModalProveedor({
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<DatosFormulario>({
     defaultValues: {
@@ -43,9 +45,17 @@ export function ModalProveedor({
       telefono: proveedor?.telefono ?? "",
       banco: proveedor?.banco ?? "",
       tipoCuenta: proveedor?.tipoCuenta ?? "CAJA_AHORRO",
-      numeroCuenta: proveedor?.numeroCuenta ?? "",
+      numeroCuentaPesos: proveedor?.numeroCuentaPesos ?? "",
+      numeroCuentaDolares: proveedor?.numeroCuentaDolares ?? "",
     },
   });
+
+  // Al menos una cuenta (pesos o dólares). El error se muestra en el campo pesos.
+  const alMenosUnaCuenta = () =>
+    Boolean(
+      getValues("numeroCuentaPesos")?.trim() ||
+        getValues("numeroCuentaDolares")?.trim(),
+    ) || "Indicá al menos un número de cuenta (pesos o dólares)";
 
   async function alEnviar(datos: DatosFormulario) {
     await mutacion.mutateAsync({
@@ -55,7 +65,8 @@ export function ModalProveedor({
       telefono: datos.telefono || undefined,
       banco: datos.banco,
       tipoCuenta: datos.tipoCuenta,
-      numeroCuenta: datos.numeroCuenta,
+      numeroCuentaPesos: datos.numeroCuentaPesos || undefined,
+      numeroCuentaDolares: datos.numeroCuentaDolares || undefined,
     });
     onCerrar();
   }
@@ -71,20 +82,28 @@ export function ModalProveedor({
           <Campo etiqueta="Teléfono" error={errors.telefono?.message} {...register("telefono")} />
         </div>
         <Campo etiqueta="Banco" error={errors.banco?.message} {...register("banco", { required: "Requerido" })} />
+        <Select etiqueta="Tipo de cuenta" error={errors.tipoCuenta?.message} {...register("tipoCuenta")}>
+          {Object.entries(ETIQUETAS_TIPO_CUENTA).map(([valor, etiqueta]) => (
+            <option key={valor} value={valor}>
+              {etiqueta}
+            </option>
+          ))}
+        </Select>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Select etiqueta="Tipo de cuenta" error={errors.tipoCuenta?.message} {...register("tipoCuenta")}>
-            {Object.entries(ETIQUETAS_TIPO_CUENTA).map(([valor, etiqueta]) => (
-              <option key={valor} value={valor}>
-                {etiqueta}
-              </option>
-            ))}
-          </Select>
           <Campo
-            etiqueta="Número de cuenta"
-            error={errors.numeroCuenta?.message}
-            {...register("numeroCuenta", { required: "Requerido" })}
+            etiqueta="N° de cuenta en pesos (UYU)"
+            error={errors.numeroCuentaPesos?.message}
+            {...register("numeroCuentaPesos", { validate: alMenosUnaCuenta })}
+          />
+          <Campo
+            etiqueta="N° de cuenta en dólares (USD)"
+            {...register("numeroCuentaDolares")}
           />
         </div>
+        <p className="-mt-2 text-xs text-gray-500">
+          Completá al menos una de las dos cuentas. Si el proveedor opera en las dos
+          monedas, cargá ambas.
+        </p>
         <Boton type="submit" disabled={isSubmitting} className="self-start">
           {proveedor ? "Guardar cambios" : "Crear proveedor"}
         </Boton>
