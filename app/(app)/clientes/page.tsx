@@ -55,7 +55,7 @@ export default function PaginaClientes() {
         <div className="flex-1 min-w-[240px]">
           <Campo
             etiqueta="Buscar"
-            placeholder="Nombre o RUT del cliente..."
+            placeholder="Razón social o Rut del cliente..."
             value={busqueda}
             onChange={(evento) => setBusqueda(evento.target.value)}
           />
