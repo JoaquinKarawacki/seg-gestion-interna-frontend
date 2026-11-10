@@ -9,7 +9,6 @@ import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useMapaSectores } from "@/lib/sectores/hooks";
 import { ETIQUETAS_TIPO_CUENTA, tieneDatosBancariosCompletos } from "@/lib/proveedores/presentacion";
 import { useProyecto } from "@/lib/proyectos/hooks";
-import { useTareasDeProyecto } from "@/lib/tareas/hooks";
 import { useCotizacion } from "@/lib/cotizaciones/hooks";
 import { formatearMonto } from "@/lib/cotizaciones/presentacion";
 import {
@@ -36,6 +35,7 @@ import {
   puedeEditar,
   puedeEliminar,
   puedeEnviar,
+  puedeModificarAprobada,
   puedeObservarPago,
   puedeResolverObservacion,
 } from "@/lib/ordenes-pago/presentacion";
@@ -70,7 +70,6 @@ export default function PaginaDetalleOrdenPago() {
   const mapaProveedores = useMapaProveedores();
   const mapaSectores = useMapaSectores();
   const proyecto = useProyecto(orden.data?.proyectoId ?? undefined);
-  const tareas = useTareasDeProyecto(orden.data?.proyectoId ?? undefined);
   const cotizacion = useCotizacion(orden.data?.cotizacionId ?? undefined);
 
   const enviar = useEnviarOrdenPago();
@@ -91,7 +90,6 @@ export default function PaginaDetalleOrdenPago() {
   if (!orden.data || !usuario) return null;
 
   const datos = orden.data;
-  const tarea = datos.tareaId ? tareas.data?.find((item) => item.id === datos.tareaId) : undefined;
   const proveedor = mapaProveedores.get(datos.proveedorId);
   const esTransferencia = datos.formaPago === "TRANSFERENCIA_BANCARIA";
 
@@ -167,7 +165,12 @@ export default function PaginaDetalleOrdenPago() {
             <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <Dato etiqueta="Banco" valor={proveedor.banco} />
               <Dato etiqueta="Tipo de cuenta" valor={ETIQUETAS_TIPO_CUENTA[proveedor.tipoCuenta]} />
-              <Dato etiqueta="Número de cuenta" valor={proveedor.numeroCuenta} />
+              {proveedor.numeroCuentaPesos ? (
+                <Dato etiqueta="N° de cuenta (pesos)" valor={proveedor.numeroCuentaPesos} />
+              ) : null}
+              {proveedor.numeroCuentaDolares ? (
+                <Dato etiqueta="N° de cuenta (dólares)" valor={proveedor.numeroCuentaDolares} />
+              ) : null}
             </div>
           ) : (
             <p className="text-sm text-amber-700">
@@ -200,9 +203,6 @@ export default function PaginaDetalleOrdenPago() {
               ) : (
                 "—"
               )}
-            </p>
-            <p>
-              Rubro: <span className="font-medium text-gray-900">{tarea?.nombre ?? "General del proyecto"}</span>
             </p>
             {cotizacion.data ? (
               <p>
@@ -296,6 +296,11 @@ export default function PaginaDetalleOrdenPago() {
         {puedeEditar(datos, usuario) ? (
           <BotonLink tamanio="sm" variante="outline" href={`/ordenes-pago/${datos.id}/editar`}>
             Editar
+          </BotonLink>
+        ) : null}
+        {puedeModificarAprobada(datos, usuario) ? (
+          <BotonLink tamanio="sm" variante="outline" href={`/ordenes-pago/${datos.id}/modificar`}>
+            Editar y reenviar
           </BotonLink>
         ) : null}
         {puedeEliminar(datos, usuario) ? (

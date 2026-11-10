@@ -5,7 +5,7 @@ import { Tabla, TablaCelda, TablaEncabezadoCelda, TablaFila } from "@/components
 import { Insignia } from "@/components/ui/Insignia";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
-import { tieneDatosBancariosCompletos } from "@/lib/proveedores/presentacion";
+import { cuentaPorDefecto, tieneDatosBancariosCompletos } from "@/lib/proveedores/presentacion";
 import { useMapaSectores } from "@/lib/sectores/hooks";
 import { useAuth } from "@/lib/auth/contexto";
 import { tieneRol } from "@/lib/auth/roles";
@@ -41,7 +41,7 @@ export function TablaOrdenesPago({
     if (proveedor && tieneDatosBancariosCompletos(proveedor)) {
       return (
         <span className="text-gray-700">
-          {proveedor.banco} · {proveedor.numeroCuenta}
+          {proveedor.banco} · {cuentaPorDefecto(proveedor)}
         </span>
       );
     }

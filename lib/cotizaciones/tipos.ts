@@ -3,8 +3,7 @@ export type EstadoCotizacion = "ACTIVA" | "REEMPLAZADA";
 
 export interface Cotizacion {
   id: string;
-  proyectoId: string;
-  tareaId: string;
+  proyectoId: string | null;
   proveedorId: string;
   montoTotal: string;
   moneda: Moneda;
@@ -17,12 +16,10 @@ export interface Cotizacion {
 // nombres ya resueltos por el backend, no solo los ids.
 export interface CotizacionBusqueda {
   id: string;
-  proyectoId: string;
-  proyectoNombre: string;
+  proyectoId: string | null;
+  proyectoNombre: string | null;
   proveedorId: string;
   proveedorNombre: string;
-  tareaId: string;
-  rubroNombre: string;
   montoTotal: string;
   moneda: Moneda;
   ivaIncluido: boolean;

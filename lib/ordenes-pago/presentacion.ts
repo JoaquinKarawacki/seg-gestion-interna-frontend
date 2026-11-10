@@ -7,6 +7,7 @@ import type { EstadoOP, FormaPago, OrdenPago, TipoOC } from "@/lib/ordenes-pago/
 export const ETIQUETAS_TIPO_OP: Record<TipoOC, string> = {
   ARTICULO: "Artículo",
   SERVICIO: "Servicio",
+  OTROS: "Otros",
 };
 
 export const ETIQUETAS_FORMA_PAGO: Record<FormaPago, string> = {
@@ -48,6 +49,12 @@ function esEncargadoDelSector(orden: OrdenPago, usuario: Usuario): boolean {
   return usuario.sectoresEncargado.includes(orden.sectorId);
 }
 
+// Suplente del sector: puede aprobar como respaldo (sin recibir notificaciones).
+// Guarda contra sesiones viejas en las que el token no traía sectoresSuplente.
+function esSuplenteDelSector(orden: OrdenPago, usuario: Usuario): boolean {
+  return (usuario.sectoresSuplente ?? []).includes(orden.sectorId);
+}
+
 function esDeLaOrden(orden: OrdenPago, usuario: Usuario): boolean {
   return (
     usuario.id === orden.solicitanteId ||
@@ -58,6 +65,12 @@ function esDeLaOrden(orden: OrdenPago, usuario: Usuario): boolean {
 
 export function puedeEditar(orden: OrdenPago, usuario: Usuario): boolean {
   return orden.estado === "BORRADOR" && esDeLaOrden(orden, usuario);
+}
+
+// Editar una OP APROBADA y reenviarla a aprobación (vuelve a PENDIENTE). Distinto
+// de `puedeEditar`, que es la edición libre del borrador antes de enviarlo.
+export function puedeModificarAprobada(orden: OrdenPago, usuario: Usuario): boolean {
+  return orden.estado === "APROBADO" && esDeLaOrden(orden, usuario);
 }
 
 export const puedeEliminar = puedeEditar;
@@ -78,7 +91,10 @@ export function puedeEnviar(orden: OrdenPago, usuario: Usuario): boolean {
 }
 
 export function puedeAprobarORechazar(orden: OrdenPago, usuario: Usuario): boolean {
-  return orden.estado === "PENDIENTE" && tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
+  if (orden.estado !== "PENDIENTE") return false;
+  const comoEncargado =
+    tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
+  return comoEncargado || esSuplenteDelSector(orden, usuario);
 }
 
 export function puedeObservarPago(orden: OrdenPago, usuario: Usuario): boolean {

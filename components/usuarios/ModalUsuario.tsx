@@ -22,6 +22,7 @@ interface DatosFormulario {
   roles: RolUsuario[];
   sectorId: string;
   sectoresEncargadoIds: string[];
+  sectoresSuplenteIds: string[];
 }
 
 export function ModalUsuario({
@@ -49,6 +50,7 @@ export function ModalUsuario({
       roles: usuario?.roles ?? ["SOLICITANTE"],
       sectorId: usuario?.sectorId ?? SIN_SECTOR,
       sectoresEncargadoIds: usuario?.sectoresEncargadoIds ?? [],
+      sectoresSuplenteIds: usuario?.sectoresSuplenteIds ?? [],
     },
   });
 
@@ -71,6 +73,7 @@ export function ModalUsuario({
         roles: datos.roles,
         sectorId,
         sectoresEncargadoIds,
+        sectoresSuplenteIds: datos.sectoresSuplenteIds,
       });
     } else {
       const sectorId = datos.sectorId === SIN_SECTOR ? undefined : datos.sectorId;
@@ -81,6 +84,7 @@ export function ModalUsuario({
         roles: datos.roles,
         sectorId,
         sectoresEncargadoIds,
+        sectoresSuplenteIds: datos.sectoresSuplenteIds,
       });
     }
     onCerrar();
@@ -158,6 +162,28 @@ export function ModalUsuario({
               </div>
             </fieldset>
           ) : null}
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="text-sm font-medium text-gray-700">
+              Sectores que puede aprobar como suplente
+            </legend>
+            <p className="text-xs text-gray-500">
+              Respaldo: puede aprobar esos sectores (ej. si el encargado está de
+              licencia) sin recibir sus notificaciones.
+            </p>
+            <div className="flex flex-col gap-2 rounded-lg border border-gray-200 p-3">
+              {sectores.data.map((sector) => (
+                <label key={sector.id} className="flex items-center gap-2 text-sm text-gray-900">
+                  <input
+                    type="checkbox"
+                    value={sector.id}
+                    className="accent-seg-rojo"
+                    {...register("sectoresSuplenteIds")}
+                  />
+                  {sector.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <Boton type="submit" disabled={isSubmitting} className="self-start">
             {usuario ? "Guardar cambios" : "Crear usuario"}
           </Boton>

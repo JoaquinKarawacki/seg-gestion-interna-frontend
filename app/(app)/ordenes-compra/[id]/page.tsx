@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/contexto";
@@ -8,7 +8,6 @@ import { useMapaClientes } from "@/lib/clientes/hooks";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useMapaSectores } from "@/lib/sectores/hooks";
 import { useProyecto } from "@/lib/proyectos/hooks";
-import { useRubros } from "@/lib/rubros/hooks";
 import {
   useAnularOrdenCompra,
   useAprobarOrdenCompra,
@@ -20,6 +19,7 @@ import {
   useOrdenCompra,
 } from "@/lib/ordenes-compra/hooks";
 import {
+  ETIQUETAS_CATEGORIA,
   ETIQUETAS_ESTADO_OC,
   ETIQUETAS_TIPO_OC,
   TONO_ESTADO_OC,
@@ -27,6 +27,7 @@ import {
   puedeAnular,
   puedeAprobarORechazar,
   puedeCrearOrdenPago,
+  puedeEditar,
   puedeEliminar,
   puedeEnviar,
 } from "@/lib/ordenes-compra/presentacion";
@@ -59,12 +60,6 @@ export default function PaginaDetalleOrdenCompra() {
   const mapaProveedores = useMapaProveedores();
   const mapaSectores = useMapaSectores();
   const proyecto = useProyecto(solicitud.data?.proyectoId ?? undefined);
-  const rubros = useRubros();
-
-  const mapaRubros = useMemo(
-    () => new Map(rubros.data?.map((rubro) => [rubro.id, rubro])),
-    [rubros.data],
-  );
 
   const enviar = useEnviarOrdenCompra();
   const aprobar = useAprobarOrdenCompra();
@@ -128,20 +123,24 @@ export default function PaginaDetalleOrdenCompra() {
       <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">Datos generales</h2>
         <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+          <Dato etiqueta="Categoría" valor={ETIQUETAS_CATEGORIA[datos.categoria]} />
           <Dato etiqueta="Tipo" valor={ETIQUETAS_TIPO_OC[datos.tipo]} />
           <Dato etiqueta="Fecha" valor={new Date(datos.fecha).toLocaleDateString("es-UY")} />
-          <div>
-            <p className="text-xs uppercase tracking-wide text-gray-400">Proyecto</p>
-            <p className="text-gray-800">
-              <Link href={`/proyectos/${datos.proyectoId}`} className="font-medium text-seg-rojo hover:underline">
-                {proyecto.data?.nombre ?? "—"}
-              </Link>
-            </p>
-          </div>
-          <Dato etiqueta="Cliente" valor={clienteNombre} />
+          {datos.proyectoId ? (
+            <>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-gray-400">Proyecto</p>
+                <p className="text-gray-800">
+                  <Link href={`/proyectos/${datos.proyectoId}`} className="font-medium text-seg-rojo hover:underline">
+                    {proyecto.data?.nombre ?? "—"}
+                  </Link>
+                </p>
+              </div>
+              <Dato etiqueta="Cliente" valor={clienteNombre} />
+            </>
+          ) : null}
           <Dato etiqueta="Proveedor" valor={mapaProveedores.get(datos.proveedorId)?.nombre ?? "—"} />
           <Dato etiqueta="Sector" valor={mapaSectores.get(datos.sectorId)?.nombre ?? "—"} />
-          <Dato etiqueta="Rubro" valor={mapaRubros.get(datos.rubroId)?.nombre ?? "—"} />
           <Dato etiqueta="Monto" valor={formatearMonto(datos.monto, datos.moneda)} />
           <Dato etiqueta="Paga IVA" valor={datos.pagaIva ? "Sí" : "No"} />
           <Dato etiqueta="IVA incluido" valor={datos.ivaIncluido ? "Sí" : "No"} />
@@ -156,18 +155,20 @@ export default function PaginaDetalleOrdenCompra() {
         ) : null}
       </div>
 
-      <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">Adjunto</h2>
-        <div className="flex flex-col items-start gap-1">
-          <BotonAccionFila
-            onClick={() => descargarAdjunto.mutate({ id: datos.id, numero: datos.numero })}
-            disabled={descargarAdjunto.isPending}
-          >
-            Ver adjunto (PDF)
-          </BotonAccionFila>
-          {descargarAdjunto.error ? <EstadoError error={descargarAdjunto.error} /> : null}
+      {datos.archivoPdfRuta ? (
+        <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">Adjunto</h2>
+          <div className="flex flex-col items-start gap-1">
+            <BotonAccionFila
+              onClick={() => descargarAdjunto.mutate({ id: datos.id, numero: datos.numero })}
+              disabled={descargarAdjunto.isPending}
+            >
+              Ver adjunto (PDF)
+            </BotonAccionFila>
+            {descargarAdjunto.error ? <EstadoError error={descargarAdjunto.error} /> : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {datos.esPagoUnico && datos.estado !== "APROBADO" ? (
         <p className="text-sm text-gray-500">
@@ -203,6 +204,15 @@ export default function PaginaDetalleOrdenCompra() {
               Rechazar
             </Boton>
           </>
+        ) : null}
+        {puedeEditar(datos, usuario) ? (
+          <Boton
+            tamanio="sm"
+            variante="outline"
+            onClick={() => router.push(`/ordenes-compra/${datos.id}/editar`)}
+          >
+            Editar
+          </Boton>
         ) : null}
         {puedeAnular(datos, usuario) ? (
           <Boton

@@ -8,18 +8,15 @@ import { formatearNumero } from "@/lib/cotizaciones/presentacion";
 import type { Cotizacion, Moneda } from "@/lib/cotizaciones/tipos";
 import type { OrdenPago } from "@/lib/ordenes-pago/tipos";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
-import { calcularDesglosePorTarea, calcularResumenCostos } from "@/lib/proyectos/presentacion";
+import { calcularDesglosePorProveedor, calcularResumenCostos } from "@/lib/proyectos/presentacion";
 import { useMapaTiposCambio, useTiposCambio } from "@/lib/tipos-cambio/hooks";
-import type { Tarea } from "@/lib/tareas/tipos";
 
 export function TarjetaComprometido({
   cotizaciones,
   ordenesPago,
-  tareas,
 }: {
   cotizaciones: Cotizacion[] | undefined;
   ordenesPago: OrdenPago[] | undefined;
-  tareas: Tarea[] | undefined;
 }) {
   const [monedaSeleccionada, setMonedaSeleccionada] = useState<Moneda | undefined>(undefined);
   const tiposCambio = useTiposCambio();
@@ -31,7 +28,7 @@ export function TarjetaComprometido({
 
   const encabezado = <h2 className="text-sm font-bold uppercase tracking-wide text-gray-500">Costos y ejecución</h2>;
 
-  if (!cotizaciones || !ordenesPago || !tareas || !tiposCambio.data) {
+  if (!cotizaciones || !ordenesPago || !tiposCambio.data) {
     return (
       <div className="flex flex-col gap-2">
         {encabezado}
@@ -52,8 +49,8 @@ export function TarjetaComprometido({
   }
 
   const { moneda, monedasDisponibles, costoSeg, ejecucion } = resumen;
-  const desglose = calcularDesglosePorTarea(tareas, cotizaciones, ordenesPago, tasas, moneda).filter(
-    (tarea) => tarea.proveedores.length > 0,
+  const desglose = calcularDesglosePorProveedor(cotizaciones, ordenesPago, tasas, moneda).filter(
+    (proveedor) => proveedor.cotizado > 0 || proveedor.pagado > 0,
   );
 
   function cambiarMoneda() {
@@ -85,35 +82,24 @@ export function TarjetaComprometido({
       <BarraCostosProyecto costoSeg={costoSeg} ejecucion={ejecucion} />
 
       <div className="flex flex-col gap-2 border-t border-gray-100 pt-3">
-        <p className="text-xs uppercase tracking-wide text-gray-400">Desglose por rubro</p>
+        <p className="text-xs uppercase tracking-wide text-gray-400">Desglose por proveedor</p>
         {desglose.length === 0 ? (
           <EstadoVacio titulo="Todavía no hay nada cotizado ni pagado" />
         ) : (
-          <ul className="flex flex-col gap-3">
-            {desglose.map((tarea) => {
-              const nombreTarea = tareas.find((item) => item.id === tarea.tareaId)?.nombre ?? "—";
-              return (
-                <li key={tarea.tareaId} className="flex flex-col gap-1.5">
-                  <p className="text-xs font-semibold text-gray-600">{nombreTarea}</p>
-                  <ul className="flex flex-col gap-1">
-                    {tarea.proveedores.map((proveedor) => (
-                      <li
-                        key={proveedor.proveedorId}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 px-3 py-1.5 text-xs"
-                      >
-                        <span className="font-medium text-gray-800">
-                          {mapaProveedores.get(proveedor.proveedorId)?.nombre ?? "—"}
-                        </span>
-                        <span className="text-gray-500">
-                          Cotizado {formatearNumero(proveedor.cotizado)} · Pagado{" "}
-                          {formatearNumero(proveedor.pagado)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
+          <ul className="flex flex-col gap-1">
+            {desglose.map((proveedor) => (
+              <li
+                key={proveedor.proveedorId}
+                className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 px-3 py-1.5 text-xs"
+              >
+                <span className="font-medium text-gray-800">
+                  {mapaProveedores.get(proveedor.proveedorId)?.nombre ?? "—"}
+                </span>
+                <span className="text-gray-500">
+                  Cotizado {formatearNumero(proveedor.cotizado)} · Pagado {formatearNumero(proveedor.pagado)}
+                </span>
+              </li>
+            ))}
           </ul>
         )}
       </div>

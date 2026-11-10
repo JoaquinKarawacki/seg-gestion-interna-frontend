@@ -56,6 +56,15 @@ export async function actualizarOrdenPago(id: string, dto: ActualizarOrdenPagoDt
   return datos;
 }
 
+// Edita una OP APROBADA y la reenvía a aprobación (vuelve a PENDIENTE).
+export async function modificarOrdenPago(id: string, dto: ActualizarOrdenPagoDto) {
+  const { datos } = await peticion<RespuestaExitosa<OrdenPago>>(
+    `/ordenes-pago/${id}/modificar`,
+    { metodo: "PATCH", cuerpo: dto },
+  );
+  return datos;
+}
+
 export async function eliminarOrdenPago(id: string) {
   await peticion<void>(`/ordenes-pago/${id}`, { metodo: "DELETE" });
 }

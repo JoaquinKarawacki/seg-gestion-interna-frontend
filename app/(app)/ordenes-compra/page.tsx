@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { TablaOrdenesCompra } from "@/components/ordenes-compra/TablaOrdenesCompra";
+import { Boton } from "@/components/ui/Boton";
 import { Campo } from "@/components/ui/Campo";
 import { Select } from "@/components/ui/Select";
 import { Cargando } from "@/components/ui/Cargando";
@@ -10,12 +11,14 @@ import { EstadoError } from "@/components/ui/EstadoError";
 import { IconoMas } from "@/components/ui/Iconos";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useOrdenesCompraCatalogo } from "@/lib/ordenes-compra/hooks";
+import { useDescargarExcelCompras } from "@/lib/exportacion-compras/hooks";
 import { ETIQUETAS_ESTADO_OC } from "@/lib/ordenes-compra/presentacion";
 import type { EstadoOC } from "@/lib/ordenes-compra/tipos";
 
 export default function PaginaOrdenesCompra() {
   const solicitudes = useOrdenesCompraCatalogo();
   const mapaProveedores = useMapaProveedores();
+  const descargarExcel = useDescargarExcelCompras();
 
   const [busqueda, setBusqueda] = useState("");
   const [estado, setEstado] = useState<EstadoOC | "">("");
@@ -44,14 +47,26 @@ export default function PaginaOrdenesCompra() {
           <h1 className="text-2xl font-bold text-gray-900">Órdenes de Compra</h1>
           <p className="text-sm text-gray-500">Solicitudes de compra a proveedores por proyecto.</p>
         </div>
-        <Link
-          href="/ordenes-compra/nueva"
-          className="inline-flex items-center gap-2 rounded-full bg-seg-rojo px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-seg-rojo-oscuro"
-        >
-          <IconoMas className="h-4 w-4" />
-          Nueva orden de compra
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Boton
+            tamanio="sm"
+            variante="outline"
+            disabled={descargarExcel.isPending}
+            onClick={() => descargarExcel.mutate()}
+          >
+            {descargarExcel.isPending ? "Generando Excel..." : "Exportar a Excel"}
+          </Boton>
+          <Link
+            href="/ordenes-compra/nueva"
+            className="inline-flex items-center gap-2 rounded-full bg-seg-rojo px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-seg-rojo-oscuro"
+          >
+            <IconoMas className="h-4 w-4" />
+            Nueva orden de compra
+          </Link>
+        </div>
       </div>
+
+      {descargarExcel.isError ? <EstadoError error={descargarExcel.error} /> : null}
 
       <div className="flex flex-wrap gap-3">
         <div className="flex-1 min-w-[240px]">

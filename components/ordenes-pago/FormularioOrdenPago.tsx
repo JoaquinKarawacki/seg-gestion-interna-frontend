@@ -127,8 +127,8 @@ export function FormularioOrdenPago({
   }, [esEdicion, ocSeleccionada?.id, setValue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nombreProveedor = (id: string) => mapaProveedores.get(id)?.nombre ?? "—";
-  const nombreProyecto = (id: string) =>
-    proyectos.data?.find((proyecto) => proyecto.id === id)?.nombre ?? "—";
+  const nombreProyecto = (id: string | null) =>
+    id ? proyectos.data?.find((proyecto) => proyecto.id === id)?.nombre ?? "—" : "—";
   const nombreSector = (id: string) =>
     sectores.data?.find((sector) => sector.id === id)?.nombre ?? "—";
   const nombreCliente = (id: string | null) =>

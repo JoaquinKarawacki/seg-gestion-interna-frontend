@@ -11,6 +11,7 @@ import {
   enviarOrdenPago,
   listarHistorialOrdenPago,
   listarOrdenesPago,
+  modificarOrdenPago,
   observarPagoOrdenPago,
   obtenerOrdenPago,
   rechazarOrdenPago,
@@ -182,6 +183,15 @@ function useTransicionOrdenPago<TVariables>(
       queryClient.invalidateQueries({ queryKey: [CLAVE_HISTORIAL] });
     },
   });
+}
+
+// Editar una OP aprobada la vuelve a PENDIENTE: misma invalidación que una
+// transición (lista + historial).
+export function useModificarOrdenPago() {
+  return useTransicionOrdenPago(
+    ({ id, dto }: { id: string; dto: ActualizarOrdenPagoDto }) =>
+      modificarOrdenPago(id, dto),
+  );
 }
 
 export function useEnviarOrdenPago() {

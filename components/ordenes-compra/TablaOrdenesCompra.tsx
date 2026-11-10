@@ -7,8 +7,8 @@ import { Insignia } from "@/components/ui/Insignia";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useProyectos } from "@/lib/proyectos/hooks";
-import { useRubros } from "@/lib/rubros/hooks";
 import {
+  ETIQUETAS_CATEGORIA,
   ETIQUETAS_ESTADO_OC,
   TONO_ESTADO_OC,
   formatearMonto,
@@ -24,15 +24,10 @@ export function TablaOrdenesCompra({
 }) {
   const mapaProveedores = useMapaProveedores();
   const proyectos = useProyectos();
-  const rubros = useRubros();
 
   const mapaProyectos = useMemo(
     () => new Map(proyectos.data?.map((proyecto) => [proyecto.id, proyecto])),
     [proyectos.data],
-  );
-  const mapaRubros = useMemo(
-    () => new Map(rubros.data?.map((rubro) => [rubro.id, rubro])),
-    [rubros.data],
   );
 
   if (solicitudes.length === 0) {
@@ -49,9 +44,9 @@ export function TablaOrdenesCompra({
       <thead>
         <TablaFila>
           <TablaEncabezadoCelda>Número</TablaEncabezadoCelda>
+          <TablaEncabezadoCelda>Categoría</TablaEncabezadoCelda>
           <TablaEncabezadoCelda>Proyecto</TablaEncabezadoCelda>
           <TablaEncabezadoCelda>Proveedor</TablaEncabezadoCelda>
-          <TablaEncabezadoCelda>Rubro</TablaEncabezadoCelda>
           <TablaEncabezadoCelda>Monto</TablaEncabezadoCelda>
           <TablaEncabezadoCelda>Estado</TablaEncabezadoCelda>
         </TablaFila>
@@ -64,9 +59,11 @@ export function TablaOrdenesCompra({
                 #{solicitud.numero}
               </Link>
             </TablaCelda>
-            <TablaCelda>{mapaProyectos.get(solicitud.proyectoId)?.nombre ?? "—"}</TablaCelda>
+            <TablaCelda>{ETIQUETAS_CATEGORIA[solicitud.categoria]}</TablaCelda>
+            <TablaCelda>
+              {solicitud.proyectoId ? mapaProyectos.get(solicitud.proyectoId)?.nombre ?? "—" : "—"}
+            </TablaCelda>
             <TablaCelda>{mapaProveedores.get(solicitud.proveedorId)?.nombre ?? "—"}</TablaCelda>
-            <TablaCelda>{mapaRubros.get(solicitud.rubroId)?.nombre ?? "—"}</TablaCelda>
             <TablaCelda>{formatearMonto(solicitud.monto, solicitud.moneda)}</TablaCelda>
             <TablaCelda>
               <Insignia tono={TONO_ESTADO_OC[solicitud.estado]}>

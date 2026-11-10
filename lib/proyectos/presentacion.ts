@@ -2,7 +2,6 @@ import { MONEDAS } from "@/lib/cotizaciones/presentacion";
 import type { Cotizacion, Moneda } from "@/lib/cotizaciones/tipos";
 import { TASA_IVA_URUGUAY } from "@/lib/iva";
 import type { OrdenPago } from "@/lib/ordenes-pago/tipos";
-import type { Tarea } from "@/lib/tareas/tipos";
 
 export interface ResumenCostosProyecto {
   moneda: Moneda;
@@ -11,15 +10,10 @@ export interface ResumenCostosProyecto {
   ejecucion: number;
 }
 
-export interface DesgloseProveedorTarea {
+export interface DesgloseProveedor {
   proveedorId: string;
   cotizado: number;
   pagado: number;
-}
-
-export interface DesgloseTarea {
-  tareaId: string;
-  proveedores: DesgloseProveedorTarea[];
 }
 
 // Todas las monedas con actividad en el proyecto: la de cotizaciones de
@@ -102,41 +96,35 @@ export function calcularResumenCostos(
   };
 }
 
-// Por cada tarea del proyecto, cuánto se cotizó (neto) vs cuánto se pagó
-// (neto) a cada proveedor involucrado, todo convertido a la moneda elegida.
-export function calcularDesglosePorTarea(
-  tareas: Tarea[],
+// Por cada proveedor involucrado en el proyecto, cuánto se cotizó (neto) vs
+// cuánto se pagó (neto), todo convertido a la moneda elegida. Sin agrupar por
+// rubro/tarea (ya no existen): la cotización cuelga directo de su Orden de Compra.
+export function calcularDesglosePorProveedor(
   cotizaciones: Cotizacion[],
   ordenesPago: OrdenPago[],
   tasas: Map<Moneda, number>,
   moneda: Moneda,
-): DesgloseTarea[] {
-  return tareas.map((tarea) => {
-    const cotizacionesDeTarea = cotizaciones.filter(
-      (cotizacion) => cotizacion.tareaId === tarea.id && cotizacion.estado === "ACTIVA",
-    );
-    const ordenesDeTarea = ordenesPago.filter((orden) => orden.tareaId === tarea.id && orden.estado === "PAGADO");
+): DesgloseProveedor[] {
+  const cotizacionesActivas = cotizaciones.filter((cotizacion) => cotizacion.estado === "ACTIVA");
+  const ordenesPagadas = ordenesPago.filter((orden) => orden.estado === "PAGADO");
 
-    const proveedorIds = new Set([
-      ...cotizacionesDeTarea.map((cotizacion) => cotizacion.proveedorId),
-      ...ordenesDeTarea.map((orden) => orden.proveedorId),
-    ]);
+  const proveedorIds = new Set([
+    ...cotizacionesActivas.map((cotizacion) => cotizacion.proveedorId),
+    ...ordenesPagadas.map((orden) => orden.proveedorId),
+  ]);
 
-    const proveedores = Array.from(proveedorIds).map((proveedorId) => {
-      const cotizado = cotizacionesDeTarea
-        .filter((cotizacion) => cotizacion.proveedorId === proveedorId)
-        .reduce(
-          (acc, cotizacion) =>
-            acc + convertir(calcularMontoNetoCotizacion(cotizacion), cotizacion.moneda, moneda, tasas),
-          0,
-        );
-      const pagado = ordenesDeTarea
-        .filter((orden) => orden.proveedorId === proveedorId)
-        .reduce((acc, orden) => acc + convertir(calcularMontoNetoOrdenPago(orden), orden.moneda, moneda, tasas), 0);
+  return Array.from(proveedorIds).map((proveedorId) => {
+    const cotizado = cotizacionesActivas
+      .filter((cotizacion) => cotizacion.proveedorId === proveedorId)
+      .reduce(
+        (acc, cotizacion) =>
+          acc + convertir(calcularMontoNetoCotizacion(cotizacion), cotizacion.moneda, moneda, tasas),
+        0,
+      );
+    const pagado = ordenesPagadas
+      .filter((orden) => orden.proveedorId === proveedorId)
+      .reduce((acc, orden) => acc + convertir(calcularMontoNetoOrdenPago(orden), orden.moneda, moneda, tasas), 0);
 
-      return { proveedorId, cotizado, pagado };
-    });
-
-    return { tareaId: tarea.id, proveedores };
+    return { proveedorId, cotizado, pagado };
   });
 }

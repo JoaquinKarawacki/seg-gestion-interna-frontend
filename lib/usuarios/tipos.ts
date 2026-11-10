@@ -8,6 +8,7 @@ export interface Usuario {
   activo: boolean;
   sectorId: string | null;
   sectoresEncargadoIds: string[];
+  sectoresSuplenteIds: string[];
 }
 
 export interface CrearUsuarioDto {
@@ -17,6 +18,7 @@ export interface CrearUsuarioDto {
   roles: RolUsuario[];
   sectorId?: string;
   sectoresEncargadoIds?: string[];
+  sectoresSuplenteIds?: string[];
 }
 
 export interface ActualizarUsuarioDto {
@@ -26,6 +28,7 @@ export interface ActualizarUsuarioDto {
   sectorId?: string | null;
   activo?: boolean;
   sectoresEncargadoIds?: string[];
+  sectoresSuplenteIds?: string[];
 }
 
 export interface CambiarContrasenaPropiaDto {

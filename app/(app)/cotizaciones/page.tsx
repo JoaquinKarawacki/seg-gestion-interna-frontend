@@ -54,9 +54,8 @@ export default function PaginaCotizaciones() {
       if (estado && cotizacion.estado !== estado) return false;
       if (!texto) return true;
       return (
-        cotizacion.proyectoNombre.toLowerCase().includes(texto) ||
-        cotizacion.proveedorNombre.toLowerCase().includes(texto) ||
-        cotizacion.rubroNombre.toLowerCase().includes(texto)
+        (cotizacion.proyectoNombre ?? "").toLowerCase().includes(texto) ||
+        cotizacion.proveedorNombre.toLowerCase().includes(texto)
       );
     });
   }, [cotizaciones.data, busqueda, estado]);
@@ -67,14 +66,14 @@ export default function PaginaCotizaciones() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 animate-[fade-in_200ms_ease-out]">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Cotizaciones</h1>
-        <p className="text-sm text-gray-500">Búsqueda global de cotizaciones por proyecto, proveedor o rubro.</p>
+        <p className="text-sm text-gray-500">Búsqueda global de cotizaciones por proyecto o proveedor.</p>
       </div>
 
       <div className="flex flex-wrap gap-3">
         <div className="flex-1 min-w-[240px]">
           <Campo
             etiqueta="Buscar"
-            placeholder="Proyecto, proveedor o rubro..."
+            placeholder="Proyecto o proveedor..."
             value={busqueda}
             onChange={(evento) => setBusqueda(evento.target.value)}
           />
@@ -109,7 +108,6 @@ export default function PaginaCotizaciones() {
               <TablaFila>
                 <TablaEncabezadoCelda>Proyecto</TablaEncabezadoCelda>
                 <TablaEncabezadoCelda>Proveedor</TablaEncabezadoCelda>
-                <TablaEncabezadoCelda>Rubro</TablaEncabezadoCelda>
                 <TablaEncabezadoCelda>Monto</TablaEncabezadoCelda>
                 <TablaEncabezadoCelda>Fecha</TablaEncabezadoCelda>
                 <TablaEncabezadoCelda>Estado</TablaEncabezadoCelda>
@@ -119,9 +117,8 @@ export default function PaginaCotizaciones() {
             <tbody>
               {filtradas.map((cotizacion) => (
                 <TablaFila key={cotizacion.id}>
-                  <TablaCelda className="font-semibold text-gray-900">{cotizacion.proyectoNombre}</TablaCelda>
+                  <TablaCelda className="font-semibold text-gray-900">{cotizacion.proyectoNombre ?? "—"}</TablaCelda>
                   <TablaCelda>{cotizacion.proveedorNombre}</TablaCelda>
-                  <TablaCelda>{cotizacion.rubroNombre}</TablaCelda>
                   <TablaCelda>{formatearMonto(cotizacion.montoTotal, cotizacion.moneda)}</TablaCelda>
                   <TablaCelda>{new Date(cotizacion.creadoEn).toLocaleDateString("es-UY")}</TablaCelda>
                   <TablaCelda>
