@@ -10,7 +10,9 @@ import { Cargando } from "@/components/ui/Cargando";
 import { EstadoError } from "@/components/ui/EstadoError";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
 import { ErrorApi } from "@/lib/http/cliente";
+import { Boton } from "@/components/ui/Boton";
 import { useCotizaciones, useDescargarCotizacion } from "@/lib/cotizaciones/hooks";
+import { useDescargarExcelCotizaciones } from "@/lib/exportacion-cotizaciones/hooks";
 import {
   ETIQUETAS_ESTADO_COTIZACION,
   TONO_ESTADO_COTIZACION,
@@ -44,6 +46,7 @@ function BotonDescargarPdf({ cotizacion }: { cotizacion: CotizacionBusqueda }) {
 
 export default function PaginaCotizaciones() {
   const cotizaciones = useCotizaciones();
+  const descargarExcel = useDescargarExcelCotizaciones();
   const [busqueda, setBusqueda] = useState("");
   const [estado, setEstado] = useState<EstadoCotizacion | "">("");
 
@@ -64,10 +67,22 @@ export default function PaginaCotizaciones() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 animate-[fade-in_200ms_ease-out]">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Cotizaciones</h1>
-        <p className="text-sm text-gray-500">Búsqueda global de cotizaciones por proyecto o proveedor.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Cotizaciones</h1>
+          <p className="text-sm text-gray-500">Búsqueda global de cotizaciones por proyecto o proveedor.</p>
+        </div>
+        <Boton
+          tamanio="sm"
+          variante="outline"
+          disabled={descargarExcel.isPending}
+          onClick={() => descargarExcel.mutate()}
+        >
+          {descargarExcel.isPending ? "Generando Excel..." : "Exportar a Excel"}
+        </Boton>
       </div>
+
+      {descargarExcel.isError ? <EstadoError error={descargarExcel.error} /> : null}
 
       <div className="flex flex-wrap gap-3">
         <div className="flex-1 min-w-[240px]">
