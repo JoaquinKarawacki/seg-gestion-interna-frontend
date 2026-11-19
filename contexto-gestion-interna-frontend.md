@@ -3,6 +3,8 @@
 
 Documento de referencia obligatorio para Claude Code. Leer completo antes de escribir cualquier línea de código. Es el equivalente de `contexto-gestion-interna-backend.md` (repo hermano `gestion-interna-backend`, misma carpeta padre `gestion-interna-seg/`) pero para el frontend — mismo criterio: se actualiza al cierre de cada fase verificada.
 
+> **Para el estado más reciente (al 2026-11-19), ir directo a la sección "Multi-rol, código PI, categorías de OC, exportaciones Excel y ajustes (2026-10-27 → 2026-11-19)"** cerca del final. Las secciones están en orden cronológico; cuando dos se contradicen, gana la más nueva. Ojo: Tarea, Rubro y el `#N` de proyecto ya no existen en el front.
+
 ---
 
 ## Visión general del sistema
@@ -557,6 +559,85 @@ La **"deuda menor"** de la sección "Orden de Compra (entidad nueva) — Fase 1"
 ### Verificación
 
 Toda esta tanda se validó con `tsc --noEmit`/`eslint` limpios y pruebas E2E contra la API real del backend (ver el detalle de checks en el contexto del backend). La verificación visual en navegador sigue sin hacerse desde la sesión ([[feedback_claude_in_chrome_no_conecta]]); el usuario prueba la UI por su cuenta.
+
+---
+
+## Multi-rol, código PI, categorías de OC, exportaciones Excel y ajustes (2026-10-27 → 2026-11-19)
+
+Espejo de la sección homónima de `contexto-gestion-interna-backend.md`, que tiene el detalle de reglas de negocio y endpoints. Documenta **todo lo posterior al 2026-10-27** en el frontend. Todo está mergeado a `main` y deployado (último deploy 2026-11-19, front `825c4d5`). **Cuando haya conflicto con secciones más viejas, esta gana.** Lo que queda superado:
+- **No existen más Tarea ni Rubro en el front**: se borraron `lib/tareas`, `lib/rubros`, `components/tareas` y `SelectorRubro`, y se sacó la pestaña "Rubros" del detalle de proyecto. Lo que digan las secciones de Fase 2, "Tarea → Rubro" y "Costos y ejecución" sobre tareas es historia.
+- **El proyecto se identifica por su código PI**, no por `#N`. La sección "Proyecto #N en UI" quedó obsoleta.
+- **`Usuario.rol` pasó a `roles: RolUsuario[]`**. Las menciones a "el rol del usuario" en singular hay que leerlas como "alguno de sus roles".
+
+### Multi-rol (commit `00ac4f3`)
+
+- `Usuario.roles` en `lib/auth/tipos.ts`. Helpers `tieneRol(usuario, rol)` y `tieneAlgunRol(usuario, roles)` en `lib/auth/roles.ts`: **usar siempre estos**, nunca comparar `usuario.rol`.
+- La sesión en localStorage tiene compatibilidad con sesiones viejas: si encuentra `rol` lo convierte a `[rol]`.
+- El gating de la UI (botones de aprobar, de pagos, menú de admin) usa los helpers. El formulario de usuarios permite elegir varios roles.
+
+### Código de inversión (PI) en Proyecto (commit `01c781a`)
+
+- `Proyecto.codigoInversion` reemplaza a `numero`. En `ModalProyecto` es obligatorio al crear, con validación de formato (`^\d{5}PI\d{2}$`), y **queda deshabilitado al editar** porque el backend no lo deja cambiar.
+- La tabla, el detalle y el selector de proyecto en la OC muestran el código PI.
+
+### Categoría de OC y baja de Tarea/Rubro (commit `b029c03`)
+
+- El alta de OC tiene un selector de **Categoría**. La lista y su orden están en `CATEGORIAS_ORDEN_COMPRA` y las etiquetas en `ETIQUETAS_CATEGORIA`, las dos en `lib/ordenes-compra/presentacion.ts`.
+- **Proyecto y cliente se piden solo si la categoría los requiere** (`categoriaRequiereProyecto`, hoy solo ESCO). Esa lista tiene que coincidir con `CATEGORIAS_CON_PROYECTO` del backend.
+- **El PDF es obligatorio solo si el monto sin IVA llega a 1000 USD**, convertido con los tipos de cambio (`UMBRAL_PDF_USD`). Por debajo es opcional.
+- La tabla de OC muestra la categoría. Los detalles de OC y OP aceptan proyecto, cliente, cotización y adjunto en null.
+- En el detalle de proyecto, cotizaciones y OP se muestran en lista plana y los costos se desglosan por proveedor.
+- **2026-11-19 (commit `13e9de9`)**: se quitó la categoría "Productos - Reposición" (`PRODUCTOS_REPOSICION`) del tipo, las etiquetas y la lista. El backend recreó el enum y pasó las OC existentes a "Productos - Stock".
+
+### Editar una orden aprobada y reenviarla (commit `023a69f`)
+
+- **OC**: botón "Editar" en el detalle de una OC **aprobada**. Lleva a `ordenes-compra/[id]/editar` (`FormularioEditarOrdenCompra`), que hace `PATCH /ordenes-compra/:id`.
+- **OP**: botón "Editar y reenviar" en el detalle de una OP **aprobada**. Lleva a `ordenes-pago/[id]/modificar` (`FormularioModificarOrdenPago`), que hace `PATCH /ordenes-pago/:id/modificar`. **No confundir con `ordenes-pago/[id]/editar`**, que es la edición de borradores de siempre.
+- Los ven solo el solicitante, el encargado del sector o un admin (`puedeEditar` en `lib/ordenes-*/presentacion.ts`). Los dos formularios avisan que al guardar la orden vuelve a Pendiente y se le manda de nuevo al encargado.
+
+### Aprobador suplente (commit `699121b`)
+
+- `ModalUsuario` tiene un selector nuevo, "Sectores que puede aprobar como suplente" (`sectoresSuplenteIds`).
+- `puedeAprobarORechazar`, en OC y OP, también muestra el botón al **suplente del sector**, aunque no tenga el rol ENCARGADO.
+- `sectoresSuplente` se lee del token. Si la sesión es vieja y no lo trae, se toma como `[]`.
+
+### Proveedores: cuentas en pesos y en dólares (commit `7008f40`)
+
+- El formulario de proveedor tiene dos campos de cuenta, pesos y dólares, y exige al menos uno. La tabla de proveedores y el detalle de OP muestran las dos.
+- El resto del lado OP usa `cuentaPorDefecto(proveedor)` (`lib/proveedores/presentacion.ts`): pesos si existe, si no dólares.
+
+### Órdenes de Pago: datos bancarios para PAGOS (commit `be70f7d`)
+
+- Si la forma de pago es transferencia, el detalle de la OP muestra una tarjeta con banco, tipo y número de cuenta. Si faltan datos, muestra un aviso con link a Proveedores.
+- La tabla de OP tiene una columna de datos bancarios que solo ve el rol PAGOS.
+
+### Tipo "Otros" y etiquetas de Clientes (commits `5262ec6`, `d82faf9`)
+
+- `TipoOrdenCompra`/`TipoOC` suman `OTROS`.
+- En Clientes, "Nombre" pasó a **"Razón social"** y "RUT" a **"Rut - Id Fiscal"**. Es solo texto: los campos siguen siendo `nombre` y `rut`.
+
+### Exportaciones a Excel
+
+Todas usan el mismo patrón: `lib/exportacion-*/api.ts`, que llama a `peticionBinaria(ruta)`, y `hooks.ts`, con un `useMutation` que crea un blob, arma un `<a download>` y le hace click. El nombre del archivo lo manda el backend. El botón es `Boton` outline `sm` y muestra "Generando Excel..." mientras descarga; si falla, aparece un `EstadoError`.
+
+| Pantalla | Botón | Quién lo ve | Lib | Endpoint |
+|---|---|---|---|---|
+| `/ordenes-pago` | "Descargar Excel de pagos" | solo rol PAGOS | `lib/exportacion-pagos` (`3101d6a`) | `/exportacion-pagos` |
+| `/ordenes-compra` | "Exportar a Excel" | todos | `lib/exportacion-compras` (`fe8d504`) | `/exportacion-compras` |
+| `/ordenes-pago` | "Exportar a Excel" | todos | `lib/exportacion-ordenes-pago` (`fba3bc6`, 2026-11-19) | `/exportacion-ordenes-pago` |
+| `/cotizaciones` | "Exportar a Excel" | todos | `lib/exportacion-cotizaciones` (`fba3bc6`, 2026-11-19) | `/exportacion-cotizaciones` |
+
+Los Excel exportan **todo** lo vigente del backend: no aplican los filtros que estén puestos en pantalla.
+
+### Deploy: Dockerfile con Next standalone (commit `e9cbf3e`)
+
+- El front dejó de usar Railpack, porque el daemon buildkit de Railway fallaba de forma intermitente. Ahora tiene un **Dockerfile multi-stage** (`node:22-slim`), `output: "standalone"` en `next.config.ts` y se sirve con `node server.js`. En `railway.json` el builder es `DOCKERFILE`.
+- **`NEXT_PUBLIC_API_URL` se hornea en el build** vía `ARG`: si cambia, hay que rebuildear, no alcanza con reiniciar.
+- Al pushear a `main`, Railway deploya solo. **Supersede lo que diga la sección "Producción (Railway)" sobre Railpack/nixpacks.**
+
+### Verificación de esta tanda
+
+`tsc --noEmit`, `eslint` y `next build` salen limpios. El 2026-11-19 se verificó en prod que los bundles de `/cotizaciones` y `/ordenes-pago` llaman a los endpoints nuevos y que estos responden con un `.xlsx`, aunque con la base de prod todavía vacía. La UI no se probó en navegador desde la sesión: la prueba el usuario.
 
 ---
 
