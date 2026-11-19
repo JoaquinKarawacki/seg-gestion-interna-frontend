@@ -13,6 +13,7 @@ import { tieneRol } from "@/lib/auth/roles";
 import { useSectores } from "@/lib/sectores/hooks";
 import { useOrdenesPagoPaginadas } from "@/lib/ordenes-pago/hooks";
 import { useDescargarExcelPagos } from "@/lib/exportacion-pagos/hooks";
+import { useDescargarExcelOrdenesPago } from "@/lib/exportacion-ordenes-pago/hooks";
 import { ETIQUETAS_ESTADO_OP } from "@/lib/ordenes-pago/presentacion";
 import type { EstadoOP } from "@/lib/ordenes-pago/tipos";
 
@@ -24,6 +25,7 @@ export default function PaginaOrdenesPago() {
   const { usuario } = useAuth();
   const sectores = useSectores();
   const descargarExcel = useDescargarExcelPagos();
+  const exportarListado = useDescargarExcelOrdenesPago();
   const esPagos = usuario ? tieneRol(usuario, "PAGOS") : false;
 
   const [filtroRapido, setFiltroRapido] = useState<FiltroRapido>("todas");
@@ -84,6 +86,14 @@ export default function PaginaOrdenesPago() {
           <p className="text-sm text-gray-500">Solicitudes de pago a proveedores.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Boton
+            tamanio="sm"
+            variante="outline"
+            disabled={exportarListado.isPending}
+            onClick={() => exportarListado.mutate()}
+          >
+            {exportarListado.isPending ? "Generando Excel..." : "Exportar a Excel"}
+          </Boton>
           {esPagos ? (
             <Boton
               tamanio="sm"
@@ -105,6 +115,7 @@ export default function PaginaOrdenesPago() {
       </div>
 
       {descargarExcel.isError ? <EstadoError error={descargarExcel.error} /> : null}
+      {exportarListado.isError ? <EstadoError error={exportarListado.error} /> : null}
 
       <div className="flex flex-wrap gap-2">
         <Boton
