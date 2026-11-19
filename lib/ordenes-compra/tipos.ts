@@ -5,7 +5,6 @@ export type TipoOrdenCompra = "ARTICULO" | "SERVICIO" | "OTROS";
 export type CategoriaOrdenCompra =
   | "PROYECTOS_ESCO"
   | "PRODUCTOS_STOCK"
-  | "PRODUCTOS_REPOSICION"
   | "INTERNO_SEG"
   | "OTROS"
   | "SEG_GREENPOWER"
