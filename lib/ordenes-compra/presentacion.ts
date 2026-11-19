@@ -19,7 +19,6 @@ export const ETIQUETAS_TIPO_OC: Record<TipoOrdenCompra, string> = {
 export const ETIQUETAS_CATEGORIA: Record<CategoriaOrdenCompra, string> = {
   PROYECTOS_ESCO: "Proyectos ESCO",
   PRODUCTOS_STOCK: "Productos - Stock",
-  PRODUCTOS_REPOSICION: "Productos - Reposición",
   INTERNO_SEG: "Interno SEG",
   OTROS: "Otros",
   SEG_GREENPOWER: "SEG Greenpower",
@@ -30,7 +29,6 @@ export const ETIQUETAS_CATEGORIA: Record<CategoriaOrdenCompra, string> = {
 export const CATEGORIAS_ORDEN_COMPRA: CategoriaOrdenCompra[] = [
   "PROYECTOS_ESCO",
   "PRODUCTOS_STOCK",
-  "PRODUCTOS_REPOSICION",
   "INTERNO_SEG",
   "OTROS",
   "SEG_GREENPOWER",
