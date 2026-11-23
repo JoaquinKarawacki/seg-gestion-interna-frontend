@@ -59,7 +59,7 @@ export interface CrearOrdenCompraDto {
   ivaIncluido: boolean;
   observaciones?: string;
   adjunto?: File;
-  // Pago único: al aprobar la OC, el backend genera la OP por el total con esta forma de pago.
+  // Pago único: al aprobar la OC, el backend genera la OP por el total con esta forma de pago, ya APROBADA.
   esPagoUnico?: boolean;
   pagoUnicoFormaPago?: FormaPago;
 }
