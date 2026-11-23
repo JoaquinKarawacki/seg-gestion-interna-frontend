@@ -601,6 +601,11 @@ Espejo de la sección homónima de `contexto-gestion-interna-backend.md`, que ti
 - `puedeAprobarORechazar`, en OC y OP, también muestra el botón al **suplente del sector**, aunque no tenga el rol ENCARGADO.
 - `sectoresSuplente` se lee del token. Si la sesión es vieja y no lo trae, se toma como `[]`.
 
+### La OP la aprueba quien aprobó la OC (2026-11-23, rama `op-aprueba-quien-aprobo-oc`)
+
+- `OrdenPago.aprobadorAsignadoId?` (solo viene en el detalle). `puedeAprobarORechazar` de OP: suplente del sector → sí; si hay `aprobadorAsignadoId` → solo ese usuario; si no → encargado del sector (regla anterior). Es la misma regla que `AprobadorOrdenPagoService` del backend.
+- El detalle de la OP muestra "Aprueba: <nombre>" mientras está PENDIENTE o EN_CONSULTA y hay aprobador asignado (usa `useUsuarios`).
+
 ### Proveedores: cuentas en pesos y en dólares (commit `7008f40`)
 
 - El formulario de proveedor tiene dos campos de cuenta, pesos y dólares, y exige al menos uno. La tabla de proveedores y el detalle de OP muestran las dos.

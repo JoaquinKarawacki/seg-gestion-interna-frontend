@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth/contexto";
 import { useMapaClientes } from "@/lib/clientes/hooks";
 import { useMapaProveedores } from "@/lib/proveedores/hooks";
 import { useMapaSectores } from "@/lib/sectores/hooks";
+import { useUsuarios } from "@/lib/usuarios/hooks";
 import { ETIQUETAS_TIPO_CUENTA, tieneDatosBancariosCompletos } from "@/lib/proveedores/presentacion";
 import { useProyecto } from "@/lib/proyectos/hooks";
 import { useCotizacion } from "@/lib/cotizaciones/hooks";
@@ -69,6 +70,7 @@ export default function PaginaDetalleOrdenPago() {
   const mapaClientes = useMapaClientes();
   const mapaProveedores = useMapaProveedores();
   const mapaSectores = useMapaSectores();
+  const usuarios = useUsuarios();
   const proyecto = useProyecto(orden.data?.proyectoId ?? undefined);
   const cotizacion = useCotizacion(orden.data?.cotizacionId ?? undefined);
 
@@ -145,6 +147,16 @@ export default function PaginaDetalleOrdenPago() {
           <Dato etiqueta="Forma de pago" valor={ETIQUETAS_FORMA_PAGO[datos.formaPago]} />
           <Dato etiqueta="Paga IVA" valor={datos.pagaIva ? "Sí" : "No"} />
           <Dato etiqueta="IVA incluido" valor={datos.ivaIncluido ? "Sí" : "No"} />
+          {datos.aprobadorAsignadoId &&
+          (datos.estado === "PENDIENTE" || datos.estado === "EN_CONSULTA") ? (
+            <Dato
+              etiqueta="Aprueba"
+              valor={
+                usuarios.data?.find((u) => u.id === datos.aprobadorAsignadoId)?.nombre ??
+                "—"
+              }
+            />
+          ) : null}
         </div>
         <div className="mt-4">
           <Dato etiqueta="Concepto" valor={datos.concepto} />

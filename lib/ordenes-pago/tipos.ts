@@ -38,6 +38,9 @@ export interface OrdenPago {
   observaciones: string | null;
   facturaPdfRuta: string | null;
   estado: EstadoOP;
+  // Solo viene en el detalle: quien aprobó la OC de origen y por eso aprueba esta
+  // OP. null = no hay aprobador asignado y aprueba cualquier encargado del sector.
+  aprobadorAsignadoId?: string | null;
 }
 
 // Toda orden de pago nace de una Orden de Compra aprobada: el backend deriva de
