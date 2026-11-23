@@ -530,7 +530,7 @@ Se renombró el dominio en el código para que coincida con el negocio. **La adv
 
 ### Pago único en el alta de OC (commit `f254b69`)
 
-`FormularioOrdenCompra` tiene el checkbox **"pago único"** (`esPagoUnico`) que, al tildarse, revela el `Select` de `pagoUnicoFormaPago`. Si la OC es pago único, al aprobarla el backend genera y envía sola la OP (ver contexto del backend) — el frontend no crea esa OP a mano.
+`FormularioOrdenCompra` tiene el checkbox **"pago único"** (`esPagoUnico`) que, al tildarse, revela el `Select` de `pagoUnicoFormaPago`. Si la OC es pago único, al aprobarla el backend genera sola la OP **ya APROBADA** (desde 2026-11-23; antes quedaba PENDIENTE — ver contexto del backend) — el frontend no crea esa OP a mano.
 
 ### Alarma de monto — `ModalConfirmacionExcesoMonto` (commit `504c0e7`)
 

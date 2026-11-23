@@ -271,7 +271,7 @@ export function FormularioOrdenCompra() {
       <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
         <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
           <input type="checkbox" className="h-4 w-4 accent-seg-rojo" {...register("esPagoUnico")} />
-          Pago único — generar la orden de pago al aprobar
+          Pago único — al aprobar, se genera la orden de pago ya aprobada
         </label>
         {esPagoUnico ? (
           <div className="mt-4">
