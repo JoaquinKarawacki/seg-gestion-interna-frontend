@@ -90,11 +90,15 @@ export function puedeEnviar(orden: OrdenPago, usuario: Usuario): boolean {
   return orden.estado === "BORRADOR" && esDeLaOrden(orden, usuario);
 }
 
+// Aprueba quien aprobó la OC de origen (aprobadorAsignadoId) o un suplente del
+// sector. Sin aprobador asignado (OP histórica, o quien aprobó la OC ya no está en
+// el sector), cualquier encargado del sector. Misma regla que el backend
+// (AprobadorOrdenPagoService).
 export function puedeAprobarORechazar(orden: OrdenPago, usuario: Usuario): boolean {
   if (orden.estado !== "PENDIENTE") return false;
-  const comoEncargado =
-    tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
-  return comoEncargado || esSuplenteDelSector(orden, usuario);
+  if (esSuplenteDelSector(orden, usuario)) return true;
+  if (orden.aprobadorAsignadoId) return usuario.id === orden.aprobadorAsignadoId;
+  return tieneRol(usuario, "ENCARGADO") && esEncargadoDelSector(orden, usuario);
 }
 
 export function puedeObservarPago(orden: OrdenPago, usuario: Usuario): boolean {
