@@ -646,6 +646,41 @@ Los Excel exportan **todo** lo vigente del backend: no aplican los filtros que e
 
 ---
 
+## Dashboard: las tarjetas de OC cuentan órdenes de compra (2026-12-15, commit `e892f9b`, merge `d91e0b5`)
+
+**Cómo apareció:** el encargado de HELIOTEC (`gonzalez@segheliotec.com`) recibía bien los mails de OC pendiente, pero en el inicio veía "Pendientes de mi aprobación: 0". Sus permisos en prod estaban bien: era encargado de HELIOTEC desde la migración del 2026-09-22 y las 4 OC pendientes eran de ese sector.
+
+**Causa:** `TarjetaConteoOC` usaba `useConteoOrdenesPago`, así que contaba **órdenes de pago**. Quedó así desde el rename físico OC↔OP (`4b45bef`): la tarjeta siguió apuntando a lo que antes se llamaba "orden de compra". Desde el pago único auto-aprobado (2026-11-23) casi no quedan OP en PENDIENTE, así que el contador daba 0 para **todos** los encargados. La revisión del 2026-08-21 ("Confirmado sin hallazgos", más arriba) dio el dashboard por bueno porque fue antes del rename.
+
+**Cambio:**
+- `lib/ordenes-compra/hooks.ts`: nuevo `useConteoOrdenesCompra(filtros)`. Pide `porPagina: 1` y usa el `total`. La query key cuelga de `"ordenes-compra"`, así que se refresca con las mismas invalidaciones que el listado.
+- `components/dashboard/`:
+  - `TarjetaConteo.tsx`: solo la presentación.
+  - `TarjetaConteoOC.tsx`: cuenta OC.
+  - `TarjetaConteoOP.tsx`: cuenta OP.
+  - Las dos aceptan `filtrosA` y un `filtrosB` opcional, que se suma.
+- `app/(app)/dashboard/page.tsx`: las etiquetas dicen "OC" u "OP" y se agregó el botón **"Ver Órdenes de Compra"**, que antes no estaba en el inicio.
+
+| Rol | Tarjetas |
+|---|---|
+| SOLICITANTE | Mis OC en borrador · Mis OC esperando aprobación · Mis OP pagadas |
+| ENCARGADO | OC pendientes de mi aprobación · OP pendientes de aprobación · OP en consulta · OP aprobadas, esperando pago |
+| PAGOS | OP para pagar · OP observadas · OP pagadas (sin cambios, solo etiquetas) |
+| ADMIN | OC pendientes de aprobación · OP pendientes / en consulta · OP para pagar ("Borradores" se reemplazó por "OC pendientes") |
+
+- **La OC no tiene `EN_CONSULTA`** (solo `BORRADOR`, `PENDIENTE`, `APROBADO`, `RECHAZADO`, `ANULADO`). Por eso "Esperando resolución" del solicitante pasó a contar solo PENDIENTE, y "En consulta" del encargado cuenta OP.
+- Los filtros por sector del encargado no cambiaron: siguen usando la unión `[sectorId, ...sectoresEncargado]`. No incluyen `sectoresSuplente`.
+
+**Verificación:** `tsc --noEmit`, `eslint` y `next build` limpios. El deploy de Railway terminó en SUCCESS. No se probó en navegador desde la sesión.
+
+**Datos tocados en prod por el usuario, desde la UI y no por código:**
+- Se dio de alta `garfinkel@segingenieria.com` como ADMIN + ENCARGADO con HELIOTEC en "sectores que aprueba". Hasta ahí solo estaba en la copia de mails de HELIOTEC y no tenía usuario.
+- Se pidió que en HELIOTEC aprueben gonzalez, Franco Rodríguez y garfinkel.
+
+**Pendiente opcional:** `CorreoService` del backend solo loguea los errores de envío, no a quién se mandó cada mail. En este caso no se pudo confirmar desde los logs de prod a quién habían ido los mails.
+
+---
+
 ## Convenciones (heredadas del backend, aplican igual acá)
 
 - **Todo en español**: componentes, hooks, variables, rutas, mensajes — salvo restricciones técnicas de Next.js/React (`layout.tsx`, `page.tsx`, decoradores/convenciones de archivo, nombres de variables de entorno como `NEXT_PUBLIC_API_URL`).
