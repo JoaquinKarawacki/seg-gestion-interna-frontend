@@ -3,9 +3,13 @@
 import { useAuth } from "@/lib/auth/contexto";
 import { tieneRol } from "@/lib/auth/roles";
 import { TarjetaConteoOC } from "@/components/dashboard/TarjetaConteoOC";
+import { TarjetaConteoOP } from "@/components/dashboard/TarjetaConteoOP";
 import { BotonLink } from "@/components/ui/Boton";
 import { IconoBillete, IconoCheck, IconoDocumento, IconoReloj } from "@/components/ui/Iconos";
 
+// Ojo con OC vs OP: TarjetaConteoOC cuenta órdenes de compra (estados BORRADOR,
+// PENDIENTE, APROBADO, RECHAZADO, ANULADO) y TarjetaConteoOP cuenta órdenes de
+// pago (además EN_CONSULTA, PAGO_OBSERVADO, PAGADO).
 export default function PaginaDashboard() {
   const { usuario } = useAuth();
 
@@ -29,18 +33,17 @@ export default function PaginaDashboard() {
         {tieneRol(usuario, "SOLICITANTE") ? (
           <>
             <TarjetaConteoOC
-              etiqueta="Mis borradores"
+              etiqueta="Mis OC en borrador"
               icono={<IconoDocumento className="h-5 w-5" />}
               filtrosA={{ estado: "BORRADOR", solicitanteId: usuario.id }}
             />
             <TarjetaConteoOC
-              etiqueta="Esperando resolución"
+              etiqueta="Mis OC esperando aprobación"
               icono={<IconoReloj className="h-5 w-5" />}
               filtrosA={{ estado: "PENDIENTE", solicitanteId: usuario.id }}
-              filtrosB={{ estado: "EN_CONSULTA", solicitanteId: usuario.id }}
             />
-            <TarjetaConteoOC
-              etiqueta="Pagadas"
+            <TarjetaConteoOP
+              etiqueta="Mis OP pagadas"
               icono={<IconoCheck className="h-5 w-5" />}
               filtrosA={{ estado: "PAGADO", solicitanteId: usuario.id }}
             />
@@ -50,17 +53,22 @@ export default function PaginaDashboard() {
         {tieneRol(usuario, "ENCARGADO") ? (
           <>
             <TarjetaConteoOC
-              etiqueta="Pendientes de mi aprobación"
+              etiqueta="OC pendientes de mi aprobación"
               icono={<IconoReloj className="h-5 w-5" />}
               filtrosA={{ estado: "PENDIENTE", sectorId: sectoresAprobables }}
             />
-            <TarjetaConteoOC
-              etiqueta="En consulta"
+            <TarjetaConteoOP
+              etiqueta="OP pendientes de aprobación"
+              icono={<IconoReloj className="h-5 w-5" />}
+              filtrosA={{ estado: "PENDIENTE", sectorId: sectoresAprobables }}
+            />
+            <TarjetaConteoOP
+              etiqueta="OP en consulta"
               icono={<IconoDocumento className="h-5 w-5" />}
               filtrosA={{ estado: "EN_CONSULTA", sectorId: sectoresAprobables }}
             />
-            <TarjetaConteoOC
-              etiqueta="Aprobadas, esperando pago"
+            <TarjetaConteoOP
+              etiqueta="OP aprobadas, esperando pago"
               icono={<IconoCheck className="h-5 w-5" />}
               filtrosA={{ estado: "APROBADO", sectorId: sectoresAprobables }}
             />
@@ -69,18 +77,18 @@ export default function PaginaDashboard() {
 
         {tieneRol(usuario, "PAGOS") ? (
           <>
-            <TarjetaConteoOC
-              etiqueta="Para pagar"
+            <TarjetaConteoOP
+              etiqueta="OP para pagar"
               icono={<IconoBillete className="h-5 w-5" />}
               filtrosA={{ estado: "APROBADO" }}
             />
-            <TarjetaConteoOC
-              etiqueta="Observadas"
+            <TarjetaConteoOP
+              etiqueta="OP observadas"
               icono={<IconoReloj className="h-5 w-5" />}
               filtrosA={{ estado: "PAGO_OBSERVADO" }}
             />
-            <TarjetaConteoOC
-              etiqueta="Pagadas"
+            <TarjetaConteoOP
+              etiqueta="OP pagadas"
               icono={<IconoCheck className="h-5 w-5" />}
               filtrosA={{ estado: "PAGADO" }}
             />
@@ -90,18 +98,18 @@ export default function PaginaDashboard() {
         {tieneRol(usuario, "ADMIN") ? (
           <>
             <TarjetaConteoOC
-              etiqueta="Borradores"
-              icono={<IconoDocumento className="h-5 w-5" />}
-              filtrosA={{ estado: "BORRADOR" }}
-            />
-            <TarjetaConteoOC
-              etiqueta="Pendientes / en consulta"
+              etiqueta="OC pendientes de aprobación"
               icono={<IconoReloj className="h-5 w-5" />}
+              filtrosA={{ estado: "PENDIENTE" }}
+            />
+            <TarjetaConteoOP
+              etiqueta="OP pendientes / en consulta"
+              icono={<IconoDocumento className="h-5 w-5" />}
               filtrosA={{ estado: "PENDIENTE" }}
               filtrosB={{ estado: "EN_CONSULTA" }}
             />
-            <TarjetaConteoOC
-              etiqueta="Para pagar"
+            <TarjetaConteoOP
+              etiqueta="OP para pagar"
               icono={<IconoBillete className="h-5 w-5" />}
               filtrosA={{ estado: "APROBADO" }}
             />
@@ -110,6 +118,9 @@ export default function PaginaDashboard() {
       </div>
 
       <div className="flex flex-wrap gap-3">
+        <BotonLink variante="outline" tamanio="sm" href="/ordenes-compra">
+          Ver Órdenes de Compra
+        </BotonLink>
         <BotonLink variante="outline" tamanio="sm" href="/ordenes-pago">
           Ver Órdenes de Pago
         </BotonLink>
