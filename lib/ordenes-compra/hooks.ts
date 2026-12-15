@@ -34,6 +34,20 @@ export function useOrdenesCompra(filtros: FiltrosOrdenCompra = {}) {
   });
 }
 
+// Solo el total de OC que cumplen los filtros (tarjetas del dashboard). Pide
+// una página de 1 y usa el `total` de la respuesta.
+export function useConteoOrdenesCompra(
+  filtros: Omit<FiltrosOrdenCompra, "pagina" | "porPagina">,
+  opciones: { enabled?: boolean } = {},
+) {
+  const { data, ...resto } = useQuery({
+    queryKey: [CLAVE_SOLICITUDES_COMPRA, "conteo", filtros],
+    queryFn: () => listarOrdenesCompra({ ...filtros, porPagina: 1 }),
+    enabled: opciones.enabled ?? true,
+  });
+  return { total: data?.total, ...resto };
+}
+
 // Todas las OC (para el listado general con búsqueda/filtro client-side).
 export function useOrdenesCompraCatalogo() {
   const { data, ...resto } = useQuery({

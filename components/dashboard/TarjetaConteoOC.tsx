@@ -1,11 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useConteoOrdenesPago } from "@/lib/ordenes-pago/hooks";
-import type { FiltrosOrdenPago } from "@/lib/ordenes-pago/tipos";
+import { useConteoOrdenesCompra } from "@/lib/ordenes-compra/hooks";
+import type { FiltrosOrdenCompra } from "@/lib/ordenes-compra/tipos";
+import { TarjetaConteo } from "@/components/dashboard/TarjetaConteo";
 
-type FiltrosConteo = Omit<FiltrosOrdenPago, "pagina" | "porPagina">;
+type FiltrosConteo = Omit<FiltrosOrdenCompra, "pagina" | "porPagina">;
 
+// Cuenta ÓRDENES DE COMPRA (/ordenes-compra). Para órdenes de pago, TarjetaConteoOP.
 export function TarjetaConteoOC({
   etiqueta,
   icono,
@@ -17,28 +19,16 @@ export function TarjetaConteoOC({
   filtrosA: FiltrosConteo;
   filtrosB?: FiltrosConteo;
 }) {
-  const a = useConteoOrdenesPago(filtrosA);
-  const b = useConteoOrdenesPago(filtrosB ?? {}, { enabled: Boolean(filtrosB) });
-
-  const cargando = a.isLoading || (Boolean(filtrosB) && b.isLoading);
-  const hayError = a.isError || (Boolean(filtrosB) && b.isError);
-  const total = (a.total ?? 0) + (filtrosB ? b.total ?? 0 : 0);
+  const a = useConteoOrdenesCompra(filtrosA);
+  const b = useConteoOrdenesCompra(filtrosB ?? {}, { enabled: Boolean(filtrosB) });
 
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-seg-rojo/10 text-seg-rojo">
-        {icono}
-      </div>
-      <div>
-        {cargando ? (
-          <p className="text-sm text-gray-400">Cargando...</p>
-        ) : hayError ? (
-          <p className="text-xs text-seg-rojo">No se pudo cargar</p>
-        ) : (
-          <p className="text-3xl font-bold text-gray-900">{total}</p>
-        )}
-        <p className="mt-1 text-sm text-gray-500">{etiqueta}</p>
-      </div>
-    </div>
+    <TarjetaConteo
+      etiqueta={etiqueta}
+      icono={icono}
+      total={(a.total ?? 0) + (filtrosB ? b.total ?? 0 : 0)}
+      cargando={a.isLoading || (Boolean(filtrosB) && b.isLoading)}
+      hayError={a.isError || (Boolean(filtrosB) && b.isError)}
+    />
   );
 }
